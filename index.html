@@ -242,6 +242,10 @@ body.atelier #planCard,body.atelier #avCard,body.atelier .degats{display:none!im
 #atVig .vigNoteBtn{min-height:34px;min-width:42px;padding:2px 6px;font-size:16px;background:transparent;border:1px solid var(--line);border-radius:8px;margin-top:2px;opacity:.75}
 #atVig .vigNoteBtn.on{background:var(--c-jaune);border-color:var(--c-jaune-b);opacity:1}
 #atVig .vigNote{grid-column:1/-1;margin:0 0 8px 30px;min-height:38px;width:auto}
+/* v2.73 : compteur de caractères du commentaire (limite 600) ; titres de la carte Contrôles atelier plus lisibles */
+#atVig .vigCpt{grid-column:1/-1;margin:-4px 0 8px 30px;font-size:12px;color:#5f5a70}
+#atCard h2{font-size:1.35rem;color:#3f2a8f}
+#atCard .atGrp{font-size:1.1rem;font-weight:800;color:#3f2a8f;margin:14px 0 6px;padding-bottom:3px;border-bottom:2px solid #c9bdf0}
 .atRow{display:grid;grid-template-columns:1fr 1fr auto;grid-template-areas:"d r r" "n n n" "m m x";gap:6px;align-items:end;padding:8px 0;border-top:1px dashed var(--line)}
 .atRow>label:nth-child(1){grid-area:d}.atRow>label:nth-child(2){grid-area:n}.atRow>label:nth-child(3){grid-area:r}.atRow .atRem{grid-area:m}.atRow .atDel{grid-area:x;min-height:44px;width:52px}
 #atVig label.toggle input{flex:none}
@@ -566,6 +570,7 @@ main input[list]::placeholder{color:#4f7a5c}
     <div id="atVig"></div>
     <div id="atMatBox" hidden><p class="atGrp">Matériel utilisé</p><div id="atMat"></div></div>
     <p class="atGrp">Contrôles datés</p>
+    <p class="hint">Contrôle : écris seulement le nom du contrôle. La date et le résultat sont ajoutés automatiquement dans le rapport.</p>
     <div id="atCtl"></div>
     <datalist id="atCtlList"></datalist>
     <button type="button" class="ghost" id="atCtlAdd">＋ Ajouter un contrôle</button>
@@ -1010,7 +1015,7 @@ main input[list]::placeholder{color:#4f7a5c}
 
 <script>
 "use strict";
-const APP_VERSION="2.72";
+const APP_VERSION="2.73";
 const GRAVITES=["OK","Mineur","À réparer","Critique","Non inspecté","Info"];
 const GCOL={"OK":"var(--ok)","Mineur":"var(--minor)","À réparer":"var(--repair)","Critique":"var(--crit)","Non inspecté":"var(--na)","Info":"var(--na)"};
 const TEMPLATES={
@@ -1220,7 +1225,7 @@ const CHOISIR={fr:"— choisir —",en:"— choose —",es:"— elegir —",de:"
 const choisirOpt=()=>({code:"",nom:CHOISIR[(typeof LANGUI!=="undefined"&&LANGUI.lang)||"fr"]||CHOISIR.fr});
 function refreshSelects(keep={}){fillSelect($("fEq"),[choisirOpt(),...EQ],keep.eq);fillSub(keep.sub);fillSelect($("fAct"),[choisirOpt(),...ACT],keep.act);fillSubAct(keep.subact)}
 function fillSub(keep){const e=curEq();fillSelect($("fSub"),!e?[{nom:"—",code:""}]:e.enfants.length?e.enfants:[{nom:GENERAL[langueMission()]||"(général)",code:"GEN"}],keep)}
-function fillSubAct(keep){const a=curAct();const has=a&&a.enfants.length;fillSelect($("fSubAct"),has?a.enfants:[{nom:AUCUNE[langueMission()]||"(aucune)",code:""}],keep);updatePath();if(typeof majDegats==="function") majDegats();if(typeof majPlan==="function") majPlan();if(typeof majAv==="function") majAv();if(typeof majAtelier==="function") majAtelier()}
+function fillSubAct(keep){const a=curAct();const has=a&&a.enfants.length;fillSelect($("fSubAct"),[{nom:AUCUNE[langueMission()]||"(aucune)",code:""},...(has?a.enfants:[])],keep);updatePath();if(typeof majDegats==="function") majDegats();if(typeof majPlan==="function") majPlan();if(typeof majAv==="function") majAv();if(typeof majAtelier==="function") majAtelier()}
 function subActObj(){if(!$("fSubAct").value) return null;const a=curAct();return a&&a.enfants.length?a.enfants.find(x=>x.code===$("fSubAct").value):null}
 function targetDir(){const e=curEq(),a=curAct(),sa=subActObj();const sub=e?($("fSub").selectedOptions[0]?.textContent||""):"";
   const suivi=typeof form!=="undefined"&&form&&form.suivi;   // v2.57 : suivi des travaux = un dossier fixe par zone (pas de sous-dossier daté)
@@ -4713,7 +4718,7 @@ function majInfo(){if(estAtelier()&&estSubInfo()&&!form.gravite&&!BR.silence){fo
 function majAtMat(){const b=$("atMatBox");if(!b) return;b.hidden=!(estSubMateriel()||AT_MAT.length)}
 function lireAtelier(){const o=$("fOpItp");if(!o) return {op:"",vig:[],ctl:[],mat:[]};return {op:o.value.trim(),vig:lireVig(),ctl:lireCtl(),mat:AT_MAT.slice()}}
 function remplirSelVig(choix){const sel=$("atVigSel");const L=vigListes();sel.innerHTML="";
-  const add=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o)};add("","(aucune liste)");for(const x of L) add(x.nom,x.nom);
+  const add=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o)};add("","(aucune)");for(const x of L) add(x.nom,x.nom);
   sel.value=L.some(x=>x.nom===choix)?choix:""}
 function renderVig(coches){coches=coches||[];const box=$("atVig");box.innerHTML="";const t=vigListes().find(x=>x.nom===$("atVigSel").value);
   const pts=t?t.points.slice():[];const notes=new Map(),extra=[];const T=x=>tradUI(x)||x;
@@ -4723,13 +4728,13 @@ function renderVig(coches){coches=coches||[];const box=$("atVig");box.innerHTML=
     const l=document.createElement("label");l.className="toggle"+(dansListe?"":" vigX");
     const c=document.createElement("input");c.type="checkbox";c.className="vigCase";c.value=p;c.checked=dansListe?notes.has(p):true;
     const sp=document.createElement("span");sp.textContent=p;l.append(c,sp);
-    const note=document.createElement("input");note.type="text";note.className="vigNote";note.maxLength=200;note.autocomplete="off";note.placeholder=T("Commentaire sur ce point (facultatif)");note.value=dansListe?(notes.get(p)||""):"";note.hidden=!note.value;
+    const note=document.createElement("input");note.type="text";note.className="vigNote";note.maxLength=600;note.autocomplete="off";note.placeholder=T("Commentaire sur ce point (facultatif)");note.value=dansListe?(notes.get(p)||""):"";note.hidden=!note.value;const cpt=document.createElement("small");cpt.className="vigCpt";const majCpt=()=>{cpt.textContent=note.value.length+" / 600"};majCpt();cpt.hidden=note.hidden;
     const bt=document.createElement("button");bt.type="button";bt.className="vigNoteBtn"+(note.value?" on":"");bt.textContent="💬";bt.title=T("Ajouter un commentaire à ce point");bt.setAttribute("aria-label",bt.title);
     if(!dansListe) bt.hidden=true;
-    bt.onclick=()=>{note.hidden=!note.hidden;if(!note.hidden) note.focus();else if(!note.value.trim()) bt.classList.remove("on")};
-    note.oninput=()=>{if(note.value.trim()&&!c.checked) c.checked=true;bt.classList.toggle("on",!!note.value.trim());planifierBrouillon(false)};
+    bt.onclick=()=>{note.hidden=!note.hidden;cpt.hidden=note.hidden;if(!note.hidden) note.focus();else if(!note.value.trim()) bt.classList.remove("on")};
+    note.oninput=()=>{majCpt();if(note.value.trim()&&!c.checked) c.checked=true;bt.classList.toggle("on",!!note.value.trim());planifierBrouillon(false)};
     c.onchange=()=>planifierBrouillon(false);
-    d.append(l,bt,note);box.append(d)}
+    d.append(l,bt,note,cpt);box.append(d)}
   if(!pts.length&&!extra.length) box.innerHTML='<p class="hint">Aucun point de vigilance pour cette opération (listes dans l\'onglet Projets).</p>';
   const dl=$("atCtlList");dl.innerHTML="";for(const p of pts){const o=document.createElement("option");o.value=p;dl.append(o)}}
 function ctlLigne(x){x=x||{};const d=document.createElement("div");d.className="atRow";
