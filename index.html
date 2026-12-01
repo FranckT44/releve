@@ -79,12 +79,12 @@ header h1 .tCourt{display:none}@media (max-width:699px){header h1{flex:0 0 auto;
 .acc.c-ambre{background:var(--c-ambre);border-left:4px solid var(--c-ambre-b)}.acc.c-violet{background:var(--c-violet);border-left:4px solid var(--c-violet-b)}
 .acc.c-jaune{background:var(--c-jaune);border-left:4px solid var(--c-jaune-b)}
 @media (min-width:640px){.acc-grille{grid-template-columns:repeat(3,1fr)}}
-.card h2{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:650}
-label{display:grid;gap:5px;font-size:15px;color:var(--fg);font-weight:700;letter-spacing:.01em}
+.card h2{margin:0;font-size:1.2rem;text-transform:uppercase;letter-spacing:.06em;color:var(--fg);font-weight:800}
+label{display:grid;gap:5px;font-size:17px;color:var(--fg);font-weight:700;letter-spacing:.01em}
 select,input[type=text],input[type=date],textarea{width:100%;font:16px var(--font);color:var(--fg);background:var(--bg);
   border:1px solid var(--line);border-radius:8px;padding:12px 10px;min-height:48px}
 textarea{min-height:90px;resize:vertical}
-.rtewrap{display:grid;gap:5px}.rtelab{font-size:15px;color:var(--fg);font-weight:700;letter-spacing:.01em}
+.rtewrap{display:grid;gap:5px}.rtelab{font-size:17px;color:var(--fg);font-weight:700;letter-spacing:.01em}
 .rtebar{display:flex;gap:6px;flex-wrap:wrap}.rtebar button{min-height:38px;padding:4px 12px;font-size:15px;font-weight:500}
 .rtebar button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
 .plGrp{margin:12px 0 2px;font-weight:600;font-size:14px;color:var(--muted)}.plStep{border-top:1px solid rgba(128,128,128,.25);padding:4px 0}.plDet{margin:2px 0 8px 26px}.plDet .rte{min-height:52px}.plAbs{color:var(--muted);font-size:13px}.plArretOn{color:#c62828;font-weight:600}.plAp{margin:0;padding-left:20px}
@@ -245,8 +245,14 @@ body.atelier #planCard,body.atelier #avCard,body.atelier .degats{display:none!im
 /* v2.74 : titres des champs (label, .rtelab) plus grands (15 px), en gras et en couleur de texte (contraste) */
 /* v2.73 : compteur de caractères du commentaire (limite 600) ; titres de la carte Contrôles atelier plus lisibles */
 #atVig .vigCpt{grid-column:1/-1;margin:-4px 0 8px 30px;font-size:12px;color:#5f5a70}
-#atCard h2{font-size:1.35rem;color:#3f2a8f}
-#atCard .atGrp{font-size:1.1rem;font-weight:800;color:#3f2a8f;margin:14px 0 6px;padding-bottom:3px;border-bottom:2px solid #c9bdf0}
+/* v2.75 : titres de tuiles harmonisés (1.2rem, gras, couleur du texte) ; plus de violet foncé illisible */
+#atCard h2{font-size:1.2rem;color:var(--fg)}
+/* v2.75 : harmonisation globale : titres (h2) 1.2rem gras ; sous-titres (h3, lignes dépliables) 1.05rem gras couleur du texte */
+h2{font-size:1.2rem;font-weight:800;color:var(--fg)}
+body .dayhead h3,body .visite h3,body .ghead h3,body .ehead h3,body .apqs h3{font-size:1.05rem;font-weight:800;color:var(--fg)}
+body details.apqs>summary{font-size:1.05rem;font-weight:800;color:var(--fg)}
+body .apqpst>summary,body .impxl summary{font-size:1.05rem;font-weight:800;color:var(--fg)}
+#atCard .atGrp{font-size:1.1rem;font-weight:800;color:var(--fg);margin:14px 0 6px;padding-bottom:3px;border-bottom:2px solid var(--line)}
 .atRow{display:grid;grid-template-columns:1fr 1fr auto;grid-template-areas:"d r r" "n n n" "m m x";gap:6px;align-items:end;padding:8px 0;border-top:1px dashed var(--line)}
 .atRow>label:nth-child(1){grid-area:d}.atRow>label:nth-child(2){grid-area:n}.atRow>label:nth-child(3){grid-area:r}.atRow .atRem{grid-area:m}.atRow .atDel{grid-area:x;min-height:44px;width:52px}
 #atVig label.toggle input{flex:none}
@@ -1016,7 +1022,7 @@ main input[list]::placeholder{color:#4f7a5c}
 
 <script>
 "use strict";
-const APP_VERSION="2.74";
+const APP_VERSION="2.75";
 const GRAVITES=["OK","Mineur","À réparer","Critique","Non inspecté","Info"];
 const GCOL={"OK":"var(--ok)","Mineur":"var(--minor)","À réparer":"var(--repair)","Critique":"var(--crit)","Non inspecté":"var(--na)","Info":"var(--na)"};
 const TEMPLATES={
