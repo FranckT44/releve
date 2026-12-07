@@ -259,6 +259,11 @@ body .apqst,body .suGrp,body .acc-grp{font-size:1.05rem;font-weight:800;color:va
 #atVig label.toggle input{flex:none}
 .atRow input,.atRow select{width:100%}
 /* v2.76 : remarque multiligne, contrôles numérotés, champ ITP dans Nouveau constat */
+.atRow.rOK .atRes,.atRow.rOK .atNom{background:rgba(46,160,67,.22)!important;border-color:#2ea043!important;color:var(--fg)!important}
+.atRow.rREP .atRes,.atRow.rREP .atNom{background:rgba(245,158,11,.25)!important;border-color:#f59e0b!important;color:var(--fg)!important}
+.atRow.rNOK .atRes,.atRow.rNOK .atNom{background:rgba(239,68,68,.25)!important;border-color:#ef4444!important;color:var(--fg)!important}
+.atRow.rSO .atRes,.atRow.rSO .atNom{background:rgba(128,128,128,.22)!important;border-color:#888!important;color:var(--fg)!important}
+.atRow:not(.rOK):not(.rREP):not(.rNOK):not(.rSO) .atNom,.atRow:not(.rOK):not(.rREP):not(.rNOK):not(.rSO) .atRes{-webkit-box-shadow:0 0 0 1000px var(--bg) inset}
 .atRow textarea{width:100%;box-sizing:border-box;min-height:44px;resize:vertical;overflow:hidden}
 #atCtl{counter-reset:ctl}
 .atRow{counter-increment:ctl;grid-template-areas:"h h h" "d r r" "n n n" "m m x"}
@@ -455,6 +460,7 @@ main input[list]::placeholder{color:#4f7a5c}
 .brQuoi .brZone{font-weight:650}.brQuoi .fic{font-family:var(--mono,monospace);font-size:.85em;opacity:.8}
 /* v2.71 : accueil regroupé ; écran Suivi des travaux */
 .acc-grp{grid-column:1/-1;margin:8px 2px -4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+#v-accueil h3.acc-grp{font-size:1.05rem;font-weight:800;color:var(--fg);text-transform:none;letter-spacing:.01em}
 .suItem{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:6px;margin:8px 0;background:var(--surface)}
 .suTete{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.suTete b{font-size:15px}.suPct{margin-left:auto;font-weight:700;font-family:var(--mono,monospace)}
 .suItem .avBar{max-width:none}.suItem .btns{margin:0}.suItem .btns button{padding:6px 12px;min-height:0}
@@ -1032,7 +1038,7 @@ main input[list]::placeholder{color:#4f7a5c}
 
 <script>
 "use strict";
-const APP_VERSION="2.77";
+const APP_VERSION="2.78";
 const GRAVITES=["OK","Mineur","À réparer","Critique","Non inspecté","Info"];
 const GCOL={"OK":"var(--ok)","Mineur":"var(--minor)","À réparer":"var(--repair)","Critique":"var(--crit)","Non inspecté":"var(--na)","Info":"var(--na)"};
 const TEMPLATES={
@@ -4759,12 +4765,15 @@ function renderVig(coches){coches=coches||[];const box=$("atVig");box.innerHTML=
     d.append(l,bt,note,cpt);box.append(d)}
   if(!pts.length&&!extra.length) box.innerHTML='<p class="hint">Aucun point de vigilance pour cette opération (listes dans l\'onglet Projets).</p>';
   const dl=$("atCtlList");dl.innerHTML="";for(const p of pts){const o=document.createElement("option");o.value=p;dl.append(o)}}
+const RES_CLS={OK:"rOK",NOK:"rNOK",REPORTE:"rREP",SO:"rSO"};
+function colRes(d){const v=d.querySelector(".atRes").value;d.classList.remove("rOK","rNOK","rREP","rSO");if(RES_CLS[v]) d.classList.add(RES_CLS[v])}
 function autoH(t){if(!t) return;t.style.height="auto";t.style.height=Math.max(44,t.scrollHeight+2)+"px"}
 function ctlLigne(x){x=x||{};const d=document.createElement("div");d.className="atRow";
   d.innerHTML=`<label>Date<input type="date" class="atDate"></label><label>Contrôle<input type="text" class="atNom" list="atCtlList" maxlength="160" autocomplete="off" placeholder="ex. : test au marteau"></label>`
     +`<label>Résultat<select class="atRes"><option value=""></option>${AT_RES.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join("")}</select></label>`
     +`<label class="atRem">Remarque<textarea class="atRemI" rows="2" maxlength="2000" autocomplete="off"></textarea></label><button type="button" class="ghost atDel" aria-label="Supprimer ce contrôle">🗑</button>`;
   d.querySelector(".atDate").value=x.date||$("fDate").value||today();d.querySelector(".atNom").value=x.controle||"";d.querySelector(".atRes").value=x.resultat||"";d.querySelector(".atRemI").value=x.remarque||"";{const t=d.querySelector(".atRemI");t.addEventListener("input",()=>autoH(t));d.dataset.lib=(typeof tradUI==="function"&&tradUI("Contrôle"))||"Contrôle"}
+  {const sr=d.querySelector(".atRes");sr.addEventListener("change",()=>colRes(d));colRes(d)}
   d.querySelector(".atDel").onclick=()=>{d.remove();planifierBrouillon(false)};$("atCtl").append(d);autoH(d.querySelector(".atRemI"));requestAnimationFrame(()=>autoH(d.querySelector(".atRemI")));return d}
 function renderAtelier(d){if(!$("atCard")) return;d=d||{op:"",vig:[],ctl:[]};$("fOpItp").value=d.op||"";
   let choix=vigPourActivite();const vig=d.vig||[];
@@ -4772,7 +4781,7 @@ function renderAtelier(d){if(!$("atCard")) return;d=d||{op:"",vig:[],ctl:[]};$("
   AT_SEL_AUTO=!vig.length;remplirSelVig(choix);renderVig(vig);$("atCtl").innerHTML="";for(const c of d.ctl||[]) ctlLigne(c);AT_MAT=Array.isArray(d.mat)?d.mat.slice():[];renderAtMat();majAtMat()}
 function majAtelier(){if(!$("atCard")||!estAtelier()) return;if(!majAtelier.lie){majAtelier.lie=true;$("fSub").addEventListener("change",()=>{majAtelier();majInfo()})}majAtMat();const v=lireVig();
   if(AT_SEL_AUTO||!v.length){const c=vigPourActivite();if(c!==$("atVigSel").value||$("atVigSel").options.length!==vigListes().length+1){remplirSelVig(c);renderVig(v)}}}
-function ctlHtml(c){if(!c||!c.length) return "";return "<ul>"+c.map(x=>`<li>${x.date?esc(frDate(x.date))+" – ":""}${esc(x.controle||"")}${x.resultat?` : <b${x.resultat==="NOK"?' style="color:#b3261e"':""}>${esc(AT_RES_LIB(x.resultat))}</b>`:""}${x.remarque?" – "+esc(x.remarque):""}</li>`).join("")+"</ul>"}
+function ctlHtml(c){if(!c||!c.length) return "";return "<ul>"+c.map(x=>`<li>${x.date?esc(frDate(x.date))+" – ":""}${esc(x.controle||"")}${x.resultat?` : <b style="color:${({OK:"#2e7d32",NOK:"#b3261e",REPORTE:"#c76a00",SO:"#6b7280"})[x.resultat]||"inherit"}">${esc(AT_RES_LIB(x.resultat))}</b>`:""}${x.remarque?" – "+esc(x.remarque):""}</li>`).join("")+"</ul>"}
 function majVigCard(){const at=$("cType").value==="atelier";$("vigCard").hidden=!at;if(at&&!$("cVig").value.trim()) $("cVig").value=vigDefaut($("cLang").value||langueMission())}
 function initAtelier(){$("atVigSel").onchange=()=>{AT_SEL_AUTO=false;renderVig(lireVig());planifierBrouillon(false)};
   $("atCtlAdd").onclick=()=>{const d=ctlLigne(null);d.querySelector(".atNom").focus();planifierBrouillon(false)};
