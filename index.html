@@ -258,6 +258,14 @@ body .apqst,body .suGrp,body .acc-grp{font-size:1.05rem;font-weight:800;color:va
 .atRow>label:nth-child(1){grid-area:d}.atRow>label:nth-child(2){grid-area:n}.atRow>label:nth-child(3){grid-area:r}.atRow .atRem{grid-area:m}.atRow .atDel{grid-area:x;min-height:44px;width:52px}
 #atVig label.toggle input{flex:none}
 .atRow input,.atRow select{width:100%}
+/* v2.76 : remarque multiligne, contrôles numérotés, champ ITP dans Nouveau constat */
+.atRow textarea{width:100%;box-sizing:border-box;min-height:44px;resize:vertical;overflow:hidden}
+#atCtl{counter-reset:ctl}
+.atRow{counter-increment:ctl;grid-template-areas:"h h h" "d r r" "n n n" "m m x"}
+.atRow::before{content:attr(data-lib) " " counter(ctl);grid-area:h;font-weight:800;font-size:1.05rem;color:var(--fg)}
+body:not(.atelier) #lOpItp{display:none!important}
+.cst .pill.num{background:#475569!important;color:#fff;margin-right:6px}
+#kMasq{margin:6px 0 10px}
 .atGrp{font-weight:700;margin:14px 0 4px}
 .partage-ov{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}.partage-ov .card{max-width:460px;width:100%;margin:0}.partage-ov .pcol{flex-direction:column;align-items:stretch}
 .visList .vx{min-width:52px;font-weight:700}.visList .vx.plus{background:var(--c-violet-b);color:#fff;border-color:var(--c-violet-b)}
@@ -538,6 +546,7 @@ main input[list]::placeholder{color:#4f7a5c}
       <label>Date<input type="date" id="fDate"></label>
       <button type="button" class="ghost" id="bDatePrise" hidden></button>
     </div>
+    <label id="lOpItp">Opération ITP (n° et intitulé)<input type="text" id="fOpItp" autocomplete="off" maxlength="160" placeholder="ex. : 5.2 – Installation des ancrages"></label>
   </div>
 
   <div class="card c-vert">
@@ -572,7 +581,6 @@ main input[list]::placeholder{color:#4f7a5c}
 
   <div class="card c-violet" id="atCard">
     <h2>Contrôles atelier (ITP, vigilance)</h2>
-    <label>Opération ITP (n° et intitulé)<input type="text" id="fOpItp" autocomplete="off" maxlength="160" placeholder="ex. : 5.2 – Installation des ancrages"></label>
     <label>Liste des points de vigilance<select id="atVigSel"></select></label>
     <p class="hint">Coche les points vérifiés : ils sont repris dans le WIR. 💬 : ajouter un commentaire au point (il suit le point dans le rapport).</p>
     <div id="atVig"></div>
@@ -687,6 +695,7 @@ main input[list]::placeholder{color:#4f7a5c}
     <div class="row2"><label>Équipement<select id="kEq"></select></label><label>Statut<select id="kSt"><option value="">Tous</option><option value="prevu">Prévus</option><option value="aenv">À envoyer</option><option value="env">Envoyés</option></select></label></div>
     <label>Activité<select id="kAct"></select></label>
     <p class="stat" id="kInfo"></p>
+    <button type="button" class="ghost" id="kMasq" data-noi18n aria-pressed="false"></button>
     <p class="hint">Tous les constats du projet, par équipement et sous-zone, dans l'ordre de la liste. Les constats prévus (pas encore commencés) sont en grisé. L'envoi au PC se fait depuis le Journal.</p>
     <p class="hint">Touche le nom d'un équipement, ou d'une sous-zone qui a plusieurs constats, pour la déplier ou la replier.</p>
     <div class="btns"><button type="button" class="ghost" id="kTousFerme">Tout replier</button><button type="button" class="ghost" id="kTousOuvre">Tout déplier</button></div>
@@ -1023,7 +1032,7 @@ main input[list]::placeholder{color:#4f7a5c}
 
 <script>
 "use strict";
-const APP_VERSION="2.75";
+const APP_VERSION="2.77";
 const GRAVITES=["OK","Mineur","À réparer","Critique","Non inspecté","Info"];
 const GCOL={"OK":"var(--ok)","Mineur":"var(--minor)","À réparer":"var(--repair)","Critique":"var(--crit)","Non inspecté":"var(--na)","Info":"var(--na)"};
 const TEMPLATES={
@@ -1224,7 +1233,7 @@ const belongs=e=>e.mission&&(e.mission.id?e.mission.id===CFG.mission.id:e.missio
 async function saveMissions(){await kvSet("missions",MISSIONS)}
 async function switchMission(id){const m=MISSIONS.find(x=>x.id===id);if(!m) return;setActive(m);BR.silence=true;resetForm(true);BR.silence=false;BR.session=false;refreshSelects();renderHeader();renderCfg();refreshBadge();renderPrevus();renderDegats();renderAcces();afficherBrouillon();if($("prepCorps")&&!$("prepCorps").hidden) visRemplir();toast(`Projet ${m.no} actif`)}
 /* ---------- formulaire ---------- */
-function fillSelect(sel,items,keep){const v=keep??sel.value;sel.innerHTML="";for(const it of items){const o=document.createElement("option");o.value=it.code;o.textContent=it.nom;sel.append(o)}
+function fillSelect(sel,items,keep){const v=keep??sel.value;sel.innerHTML="";const num=sel.id==="fAct"||sel.id==="fSubAct";for(const it of items){const o=document.createElement("option");o.value=it.code;o.textContent=(num&&/^\d+[a-z]?$/i.test(it.code||""))?`${it.code} – ${it.nom}`:it.nom;sel.append(o)}
   if(items.some(i=>i.code===v)) sel.value=v}
 function curEq(){return EQ.find(e=>e.code===$("fEq").value)}
 function curAct(){return ACT.find(a=>a.code===$("fAct").value)}
@@ -3344,10 +3353,11 @@ function showView(v){if(v!=="journal") PREP=null;if(v!=="galerie"&&GAL.sel) galQ
   if(v==="journal") renderJournal();if(v==="constats") renderConstats();if(v==="suivi") renderSuivi();if(v==="apq") renderApq();if(v==="galerie") chargerGalerie().then(renderGalerie);if(v==="reglages") renderCfg();if(v==="accueil") renderAccueil();if(v==="pdfs") renderPdfs();window.scrollTo(0,0)}
 
 /* ---------- v1.70 : onglet Constats (visualisation par équipement / sous-zone ; l'envoi reste dans le Journal) ---------- */
-const CST={eq:"",act:"",st:"",ouvrir:null};
-function voirConstat(id){CST.ouvrir=id;CST.eq="";CST.act="";CST.st="";showView("constats")}
+const CST={eq:"",act:"",st:"",ouvrir:null,masq:(()=>{try{return localStorage.getItem("kMasqEnv")==="1"}catch(e){return false}})()};
+let CST_NUM=new Map();
+function voirConstat(id){CST.ouvrir=id;CST.eq="";CST.act="";CST.st="";CST.masq=false;showView("constats")}
 function remplirFiltre(sel,items,val,tous){sel.innerHTML="";const o=document.createElement("option");o.value="";o.textContent=tous;sel.append(o);
-  for(const it of items){const x=document.createElement("option");x.value=it.code;x.textContent=it.nom;x.dataset.noi18n="";sel.append(x)}
+  for(const it of items){const x=document.createElement("option");x.value=it.code;x.textContent=(sel.id==="kAct"&&/^\d+[a-z]?$/i.test(it.code||""))?`${it.code} – ${it.nom}`:it.nom;x.dataset.noi18n="";sel.append(x)}
   sel.value=items.some(i=>i.code===val)?val:""}
 function ligneConstat(e){const r=document.createElement("div");r.className="cst";r.id="cst_"+e.id;
   r.innerHTML=`<img alt=""><div><div class="t"></div><div class="m"></div></div><div class="acts"></div><div class="apercu" hidden></div>`;
@@ -3375,6 +3385,7 @@ function ligneConstat(e){const r=document.createElement("div");r.className="cst"
     bT.title="Démarrer (ou ouvrir) le constat de suivi des travaux de cette zone, à partir de ce plan de réparation";bT.onclick=()=>demarrerSuivi(e);acts.append(bT)}
   const bP=document.createElement("button");bP.type="button";bP.textContent="📄 PDF";bP.setAttribute("aria-label","PDF rapide de ce constat");bP.onclick=()=>pdfRapide([e]);acts.append(bP);
   const bS=document.createElement("button");bS.type="button";bS.className="ghost";bS.textContent="🗑 Supprimer";bS.setAttribute("aria-label","Supprimer ce constat");bS.onclick=()=>supprimerConstat(e,bS);acts.append(bS);
+  {const nm=CST_NUM.get(e.id);if(nm){const pn=document.createElement("span");pn.className="pill num";pn.dataset.noi18n="";pn.textContent="n° "+nm;pn.title="Numéro du constat dans le projet (ordre chronologique)";t.prepend(pn)}}
   return r}
 function lignePrevu(p){const r=document.createElement("div");r.className="cst prevu";r.id="cpv_"+p.id;
   r.innerHTML=`<div class="ic" aria-hidden="true">⏳</div><div><div class="t"></div><div class="m"></div></div><div class="acts"></div>`;
@@ -3389,12 +3400,15 @@ async function renderConstats(){
   DOCS_CST=new Map();try{for(const p of await tousPdfs()) if(p.doc&&p.doc.ref&&p.doc.statut!=="revisee") for(const id of p.constats||[]){if(!DOCS_CST.has(id)) DOCS_CST.set(id,[]);DOCS_CST.get(id).push(p)}}catch(e){}
   const en=(await allEntries()).filter(belongs).sort((a,b)=>(a.date+(a.hms||"")).localeCompare(b.date+(b.hms||"")));
   const pv=PREVUS.filter(p=>p.mission===CFG.mission.id);
+  CST_NUM=new Map(en.map((e,i)=>[e.id,i+1]));
   remplirFiltre($("kEq"),EQ,CST.eq,"Tous");remplirFiltre($("kAct"),ACT,CST.act,"Toutes");$("kSt").value=CST.st;CST.eq=$("kEq").value;CST.act=$("kAct").value;
   const nP=pv.length,nA=en.filter(e=>!e.envoye).length,nE=en.length-nA;
   $("kInfo").textContent=`${en.length+nP} constat(s) : ${nP} prévu(s), ${nA} à envoyer, ${nE} envoyé(s)`;
   const items=[...en.map(e=>({k:"e",e,eq:e.equipement&&e.equipement.code||"",act:e.activite&&e.activite.code||"",st:e.envoye?"env":"aenv"})),
                ...pv.map(p=>({k:"p",p,eq:p.eq||"",act:p.act||"",st:"prevu"}))]
-    .filter(x=>(!CST.eq||x.eq===CST.eq)&&(!CST.act||x.act===CST.act)&&(!CST.st||x.st===CST.st));
+    .filter(x=>(!CST.eq||x.eq===CST.eq)&&(!CST.act||x.act===CST.act)&&(!CST.st||x.st===CST.st)&&(!CST.masq||CST.st==="env"||x.st!=="env"));
+  {const nC=CST.masq&&CST.st!=="env"?en.filter(e=>e.envoye&&(!CST.eq||(e.equipement&&e.equipement.code||"")===CST.eq)&&(!CST.act||(e.activite&&e.activite.code||"")===CST.act)).length:0;
+   const b=$("kMasq");b.textContent=CST.masq?`👁 Afficher les envoyés${nC?` (${nC} masqué${nC>1?"s":""})`:""}`:"🙈 Masquer les envoyés";b.setAttribute("aria-pressed",String(CST.masq))}
   // équipements dans l'ordre de la liste du projet, puis ceux qui n'y sont plus
   const eqs=EQ.map(q=>({code:q.code,nom:q.nom,enfants:q.enfants}));
   for(const x of items) if(x.eq&&!eqs.some(q=>q.code===x.eq)) eqs.push({code:x.eq,nom:x.k==="e"?x.e.equipement.nom:x.eq,enfants:[]});
@@ -3449,7 +3463,7 @@ function initConstats(){
   $("kTousFerme").onclick=()=>kTous(false);$("kTousOuvre").onclick=()=>kTous(true);
   $("kEq").onchange=()=>{CST.eq=$("kEq").value;renderConstats()};
   $("kAct").onchange=()=>{CST.act=$("kAct").value;renderConstats()};
-  $("kSt").onchange=()=>{CST.st=$("kSt").value;renderConstats()}}
+  $("kSt").onchange=()=>{CST.st=$("kSt").value;renderConstats()};$("kMasq").onclick=()=>{CST.masq=!CST.masq;try{localStorage.setItem("kMasqEnv",CST.masq?"1":"0")}catch(e){}renderConstats()}}
 /* ---------- v1.70 : sablier pendant les opérations longues ---------- */
 let BUSY_T=null,ATTENTE_FICHIER=null;
 function busy(txt,sub,pct){$("busyTxt").textContent=txt;$("busySub").textContent=sub||"";const bar=$("busyBar");bar.hidden=pct==null;
@@ -4085,7 +4099,7 @@ async function renderApq(){const a=await apqCharger(),y=window.scrollY;await apq
     apqPhotos(m.photos,APQ_SLOTS_M)))}
   mt.append(apqE("div",{class:"btns"},apqE("button",{type:"button",onclick:async()=>{a.materiaux.push({id:apqId(),produit:"",role:"",lots:""});await apqSauver(true);renderApq()}},"＋ Matériau")));
   const g=$("apqGen");g.innerHTML="";g.append(apqZone("Conditions (températures, humidité…)",a,"conditions"),apqE("div",{class:"apqrow"},apqChamp("Origine de l'eau",a,"eau",null,"ex. réseau d'eau potable du site"),apqChamp("Certificat de l'eau (n°, laboratoire, date)",a,"eauCert",null,"ex. analyse n° 2026-118 du 03/11/2026")),apqEauConf(a),
-    apqE("p",{class:"apqst",text:"Certificat de l'eau"}),apqPhotos(a.eauPhotos=a.eauPhotos||[],["Certificat de l'eau"],true));
+    apqE("p",{class:"apqst",text:"Photos du certificat de l'eau"}),apqPhotos(a.eauPhotos=a.eauPhotos||[],["Certificat de l'eau"],true));
   const se=$("apqSes");se.innerHTML="";for(const s of a.sessions) se.append(apqSession(s));
   se.append(apqE("div",{class:"btns"},apqE("button",{type:"button",class:"primary",onclick:async()=>{const s={id:apqId(),methode:"",date:today(),mats:a.materiaux.map(m=>m.id),applicateurs:[],photos:[],releves:{}};
     a.sessions.push(s);APQ_OUV.add(s.id);await apqSauver(true);renderApq()}},"＋ Session (méthode et date)")));
@@ -4706,7 +4720,7 @@ const VIG_SEP=" – ";
 // un point coché est gardé tel quel, ou « point – commentaire » s'il a un commentaire
 function vigSplit(c,pts){c=String(c||"");for(const p of [...pts].sort((a,b)=>b.length-a.length)){if(c===p) return [p,""];if(c.startsWith(p+VIG_SEP)) return [p,c.slice(p.length+VIG_SEP.length).trim()]}return null}
 function lireVig(){return [...document.querySelectorAll("#atVig .vigItem")].filter(d=>d.querySelector(".vigCase").checked).map(d=>{const p=d.dataset.p,n=(d.querySelector(".vigNote").value||"").trim();return n?p+VIG_SEP+n:p})}
-function lireCtl(){return [...document.querySelectorAll("#atCtl .atRow")].map(d=>({date:d.querySelector(".atDate").value,controle:d.querySelector(".atNom").value.trim(),resultat:d.querySelector(".atRes").value,remarque:d.querySelector(".atRemI").value.trim()}))
+function lireCtl(){return [...document.querySelectorAll("#atCtl .atRow")].map(d=>({date:d.querySelector(".atDate").value,controle:d.querySelector(".atNom").value.trim(),resultat:d.querySelector(".atRes").value,remarque:d.querySelector(".atRemI").value.replace(/\s*[\r\n]+\s*/g," ").trim()}))
   .filter(x=>x.controle||x.remarque||x.resultat)}
 // v2.31 : sous-équipement « Matériel utilisé » : matériel choisi comme dans l'APQ (liste partagée « apqMateriels »)
 let AT_MAT=[];
@@ -4745,12 +4759,13 @@ function renderVig(coches){coches=coches||[];const box=$("atVig");box.innerHTML=
     d.append(l,bt,note,cpt);box.append(d)}
   if(!pts.length&&!extra.length) box.innerHTML='<p class="hint">Aucun point de vigilance pour cette opération (listes dans l\'onglet Projets).</p>';
   const dl=$("atCtlList");dl.innerHTML="";for(const p of pts){const o=document.createElement("option");o.value=p;dl.append(o)}}
+function autoH(t){if(!t) return;t.style.height="auto";t.style.height=Math.max(44,t.scrollHeight+2)+"px"}
 function ctlLigne(x){x=x||{};const d=document.createElement("div");d.className="atRow";
   d.innerHTML=`<label>Date<input type="date" class="atDate"></label><label>Contrôle<input type="text" class="atNom" list="atCtlList" maxlength="160" autocomplete="off" placeholder="ex. : test au marteau"></label>`
     +`<label>Résultat<select class="atRes"><option value=""></option>${AT_RES.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join("")}</select></label>`
-    +`<label class="atRem">Remarque<input type="text" class="atRemI" maxlength="300" autocomplete="off"></label><button type="button" class="ghost atDel" aria-label="Supprimer ce contrôle">🗑</button>`;
-  d.querySelector(".atDate").value=x.date||$("fDate").value||today();d.querySelector(".atNom").value=x.controle||"";d.querySelector(".atRes").value=x.resultat||"";d.querySelector(".atRemI").value=x.remarque||"";
-  d.querySelector(".atDel").onclick=()=>{d.remove();planifierBrouillon(false)};$("atCtl").append(d);return d}
+    +`<label class="atRem">Remarque<textarea class="atRemI" rows="2" maxlength="2000" autocomplete="off"></textarea></label><button type="button" class="ghost atDel" aria-label="Supprimer ce contrôle">🗑</button>`;
+  d.querySelector(".atDate").value=x.date||$("fDate").value||today();d.querySelector(".atNom").value=x.controle||"";d.querySelector(".atRes").value=x.resultat||"";d.querySelector(".atRemI").value=x.remarque||"";{const t=d.querySelector(".atRemI");t.addEventListener("input",()=>autoH(t));d.dataset.lib=(typeof tradUI==="function"&&tradUI("Contrôle"))||"Contrôle"}
+  d.querySelector(".atDel").onclick=()=>{d.remove();planifierBrouillon(false)};$("atCtl").append(d);autoH(d.querySelector(".atRemI"));requestAnimationFrame(()=>autoH(d.querySelector(".atRemI")));return d}
 function renderAtelier(d){if(!$("atCard")) return;d=d||{op:"",vig:[],ctl:[]};$("fOpItp").value=d.op||"";
   let choix=vigPourActivite();const vig=d.vig||[];
   if(vig.length){const L=vigListes();const best=L.map(x=>[x.nom,vig.filter(p=>vigSplit(p,x.points)).length]).sort((a,b)=>b[1]-a[1])[0];if(best&&best[1]) choix=best[0]}
@@ -5531,6 +5546,7 @@ const TRAD_UI=[
 ["Conforme", "Compliant", "Conforme", "Konform"],
 ["Non conforme", "Non-compliant", "No conforme", "Nicht konform"],
 ["Certificat de l'eau", "Water certificate", "Certificado del agua", "Wasserzertifikat"],
+["Photos du certificat de l'eau", "Water certificate photos", "Fotos del certificado del agua", "Fotos des Wasserzertifikats"],
 ["Équipement non listé", "Unlisted equipment", "Equipo no listado", "Nicht gelistete Ausrüstung"],
 ["Précision (zone, repère…)", "Details (area, mark…)", "Detalle (zona, marca…)", "Präzisierung (Bereich, Markierung…)"],
 ["Aucun équipement dans le projet actif (Réglages) : ajoutez-le ci-dessous.", "No equipment in the active project (Settings): add it below.", "Ningún equipo en el proyecto activo (Ajustes): añádalo abajo.", "Keine Ausrüstung im aktiven Projekt (Einstellungen): unten hinzufügen."],
@@ -5664,6 +5680,7 @@ const TRAD_UI=[
 ["Échantillonnage", "Sampling", "Muestreo", "Probenahme"],
 ["Feuille de relevé", "Data sheet", "Hoja de registro", "Messblatt"],
 ["Certificat de l'eau", "Water certificate", "Certificado del agua", "Wasserzertifikat"],
+["Photos du certificat de l'eau", "Water certificate photos", "Fotos del certificado del agua", "Fotos des Wasserzertifikats"],
 ["Portrait", "Portrait", "Retrato", "Porträt"],
 ["Logo", "Logo", "Logotipo", "Logo"],
 ["Sac / étiquette du lot", "Bag / batch label", "Saco / etiqueta del lote", "Sack / Chargenetikett"],
