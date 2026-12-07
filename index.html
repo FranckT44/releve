@@ -56,6 +56,7 @@ header,main,nav{zoom:var(--zoomUI,1)}
 /* v2.42 : rappel du constat en cours, collé sous la barre du haut pendant la Saisie */
 #saisieBar{position:absolute;left:0;right:0;top:100%;display:flex;align-items:center;gap:8px;min-height:32px;padding:4px max(16px,env(safe-area-inset-left,0px));background:var(--c-bleu);color:var(--fg);border-bottom:2px solid var(--c-bleu-b);font:600 14px var(--font);box-shadow:0 2px 6px rgba(0,0,0,.15)}
 #saisieBar .sbTxt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#saisieBar .sbMode{flex:none;font-weight:750}#saisieBar.edit .sbMode{color:var(--c-ambre-b)}
+#saisieBar .sbSave{flex:none;min-height:30px;padding:2px 12px;border-radius:8px;font:700 13px var(--font)}
 #saisieBar .sbRef{flex:none;font:600 12px var(--mono);color:var(--muted)}@media (max-width:599px){#saisieBar .sbRef{display:none}}
 #v-saisie{padding-top:40px}
 .zoomH{display:none}@media (min-width:900px){.zoomH{display:inline-flex;gap:4px}}
@@ -233,12 +234,14 @@ nav button{position:relative}nav .badge{position:absolute;top:4px;left:calc(50% 
 body:not(.atelier) #atCard{display:none!important}
 body.atelier .tArret,body:not(.atelier) .tAtelier{display:none}
 body.atelier #planCard,body.atelier #avCard,body.atelier .degats{display:none!important}
+.thumb button.mv{top:50%;transform:translateY(-50%);width:28px;min-height:38px;border-radius:8px;font-size:13px;opacity:.88}.thumb button.mvL{left:2px;right:auto}.thumb button.mvR{right:2px}
+#atVig .vigNoteX{min-width:36px}
 .thumb button.itp{top:auto;bottom:24px;right:auto;left:4px;width:auto;min-height:26px;border-radius:6px;padding:0 7px;font:700 12px var(--font)}
 .thumb button.itp.on{background:#6a4fc4}
 #atVig label.toggle{display:flex;gap:8px;align-items:flex-start;margin:4px 0}
 #atVig .vigX{font-style:italic}
 /* v2.44 : commentaire facultatif par point de vigilance (💬) */
-#atVig .vigItem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px;align-items:start}
+#atVig .vigItem{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 6px;align-items:start}
 #atVig .vigNoteBtn{min-height:34px;min-width:42px;padding:2px 6px;font-size:16px;background:transparent;border:1px solid var(--line);border-radius:8px;margin-top:2px;opacity:.75}
 #atVig .vigNoteBtn.on{background:var(--c-jaune);border-color:var(--c-jaune-b);opacity:1}
 #atVig .vigNote{grid-column:1/-1;margin:0 0 8px 30px;min-height:38px;width:auto}
@@ -473,7 +476,7 @@ main input[list]::placeholder{color:#4f7a5c}
   <button type="button" class="mission" id="hMission" aria-label="Changer de projet"></button>
   <select id="uiLang" class="langSel" data-noi18n title="Langue de l'appli / App language" aria-label="Langue de l'appli / App language"><option value="fr" title="Français">FR</option><option value="en" title="English">EN</option><option value="es" title="Español">ES</option><option value="de" title="Deutsch">DE</option></select>
   <span class="zoomH"><button type="button" id="zHMoins" title="Réduire l'affichage" aria-label="Réduire l'affichage">A−</button><button type="button" id="zHPlus" title="Agrandir l'affichage" aria-label="Agrandir l'affichage">A+</button></span>
-  <div id="saisieBar" hidden data-noi18n><span class="sbMode" id="sbMode"></span><span class="sbTxt" id="sbTxt"></span><span class="sbRef" id="sbRef"></span></div>
+  <div id="saisieBar" hidden data-noi18n><span class="sbMode" id="sbMode"></span><span class="sbTxt" id="sbTxt"></span><span class="sbRef" id="sbRef"></span><button type="button" class="primary sbSave" id="sbSave">💾 Enregistrer</button></div>
   <button type="button" class="themeBtn" id="bTheme" aria-label="Thème : automatique">🌓</button>
 </header>
 
@@ -481,7 +484,7 @@ main input[list]::placeholder{color:#4f7a5c}
 <!-- ============ ACCUEIL ============ -->
 <section id="v-accueil">
   <div class="acc-titre"><span>The 982 Inspector Toolbox</span><span class="acc-ver" id="accVer"></span></div>
-  <div class="card c-bleu acc-tete"><h2>Projet actif</h2><div class="acc-mission" id="accMission"></div><div class="hint" id="accInfo"></div><div class="acc-alerte" id="accAlerte" hidden></div></div>
+  <div class="card c-bleu acc-tete"><h2>Projet actif</h2><div class="acc-mission" id="accMission"></div><div class="hint" id="accInfo"></div><div class="acc-alerte" id="accAlerte" hidden></div><div class="acc-alerte" id="accSauv" hidden></div></div>
   <div class="card confirm brCard" id="brCardA" hidden><strong class="brTxt"></strong><div class="brQuoi"></div><p class="hint">Il a été gardé automatiquement (l'appli a été fermée ou rechargée avant « Enregistrer »).</p><div class="btns"><button type="button" class="primary brGo">Reprendre</button><button type="button" class="brNo">Supprimer le brouillon</button></div></div>
   <div class="acc-grille">
     <h3 class="acc-grp">Sur le terrain</h3>
@@ -552,7 +555,7 @@ main input[list]::placeholder{color:#4f7a5c}
       <label>Date<input type="date" id="fDate"></label>
       <button type="button" class="ghost" id="bDatePrise" hidden></button>
     </div>
-    <label id="lOpItp">Opération ITP (n° et intitulé)<input type="text" id="fOpItp" autocomplete="off" maxlength="160" placeholder="ex. : 5.2 – Installation des ancrages"></label>
+    <label id="lOpItp">Opération ITP (n° et intitulé)<input type="text" id="fOpItp" list="itpOpsList" autocomplete="off" maxlength="160" placeholder="ex. : 5.2 – Installation des ancrages"></label><datalist id="itpOpsList"></datalist>
   </div>
 
   <div class="card c-vert">
@@ -893,6 +896,14 @@ main input[list]::placeholder{color:#4f7a5c}
     <p class="hint">Envoie l'image « mission-N°.jpg » par Quick Share, puis charge-le sur l'autre téléphone. Un projet déjà présent (même n°) est mis à jour, sinon il est ajouté.</p>
     <p class="hint">« Charger un projet » accepte aussi l'image « programme-N°.jpg » préparée sur le PC (Préparer l'arrêt) : elle crée les constats prévus de l'arrêt.</p>
   </div>
+  <div class="card c-bleu" id="itpCard">
+    <h2>Liste « Opération ITP » (atelier)</h2>
+    <p class="hint">Charge le fichier de la revue d'ITP validée dans la Toolbox PC (dossier du projet, Fichier projet › ITP, fichier « … - revue.json ») : ses opérations sont proposées dans le champ « Opération ITP » des constats atelier. La saisie libre reste possible.</p>
+    <div class="path" id="itpInfo"></div>
+    <div class="btns"><button type="button" id="bItpCharge">Charger la revue d'ITP…</button><button type="button" class="ghost" id="bItpVide">Vider la liste</button></div>
+    <input type="file" id="iItp" accept=".json,application/json" hidden>
+  </div>
+
   <div class="card c-vert">
     <h2>Navette téléphone ⇄ tablette</h2>
     <div id="navCard" class="card confirm" hidden>
@@ -1038,7 +1049,7 @@ main input[list]::placeholder{color:#4f7a5c}
 
 <script>
 "use strict";
-const APP_VERSION="2.78";
+const APP_VERSION="2.79";
 const GRAVITES=["OK","Mineur","À réparer","Critique","Non inspecté","Info"];
 const GCOL={"OK":"var(--ok)","Mineur":"var(--minor)","À réparer":"var(--repair)","Critique":"var(--crit)","Non inspecté":"var(--na)","Info":"var(--na)"};
 const TEMPLATES={
@@ -1279,11 +1290,14 @@ function renderThumbs(){planifierBrouillon(true);try{majBarreSaisie()}catch(e){}
   d.innerHTML=`<img alt="Photo ${i+1} : toucher pour annoter">${p.annot?'<i class="an">annotée</i>':""}${p.inc===false?'<i class="hr">hors rapport</i>':""}<span>${pad(i+1)}${p.prise?" · "+p.prise.slice(11,16):""}</span><button type="button" aria-label="Retirer la photo ${i+1}">×</button>`;d.querySelector("img").src=p.thumb;
   d.querySelector("img").onclick=()=>ouvrirEditeur(i,{src:form.photos,rendu:renderThumbs,fin:renderThumbs});
   d.querySelector("button").onclick=()=>{form.photos.splice(i,1);renderThumbs()};
+  {const mv=(dx,txt,lab,cl)=>{const b=document.createElement("button");b.type="button";b.className="mv "+cl;b.textContent=txt;b.setAttribute("aria-label",lab+" (photo "+(i+1)+")");
+     b.onclick=()=>{const j=i+dx;if(j<0||j>=form.photos.length) return;[form.photos[i],form.photos[j]]=[form.photos[j],form.photos[i]];renderThumbs()};d.append(b)};
+   if(i>0) mv(-1,"◀","Avancer la photo dans l'ordre","mvL");if(i<form.photos.length-1) mv(1,"▶","Reculer la photo dans l'ordre","mvR")}
   if(estAtelier()){const b=document.createElement("button");b.type="button";const on=estLegItp(p.leg);b.className="itp"+(on?" on":"");b.textContent=on?"✓ ITP":"ITP";
     b.setAttribute("aria-label",on?"Photo de l'ITP signé (toucher pour annuler)":"Marquer comme photo de l'ITP signé");
     b.onclick=()=>{p.leg=estLegItp(p.leg)?String(p.leg).replace(/^ITP\s*(signé|signed)?\s*[–-]?\s*/i,""):(String(p.leg||"").trim()?"ITP – "+String(p.leg).trim():(langueMission()==="fr"?"ITP signé":"ITP signed"));renderThumbs();toast(estLegItp(p.leg)?"Photo marquée « ITP signé » (§7 du WIR).":"Marque ITP retirée.")};d.append(b)}
   t.append(d)});
-  $("photoHint").textContent=form.photos.length?`${form.photos.length} photo(s) pour ce constat. Touche une photo pour l'annoter.`:"Aucune photo pour ce constat."}
+  $("photoHint").textContent=form.photos.length?`${form.photos.length} photo(s) pour ce constat. Touche une photo pour l'annoter ; ◀ ▶ change l'ordre (celui du rapport).`:"Aucune photo pour ce constat."}
 async function exifDate(blob){ // DateTimeOriginal (0x9003) ou DateTime (0x0132) d'un JPEG
   try{const v=new DataView(await blob.slice(0,262144).arrayBuffer());if(v.getUint16(0)!==0xFFD8) return null;let o=2;
     while(o+4<v.byteLength){const m=v.getUint16(o),len=v.getUint16(o+2);
@@ -1315,11 +1329,42 @@ async function addFiles(files){const nouv=[];const im=files.filter(f=>f.type.sta
   renderThumbs()}
 function resetForm(keepContext=true){form={photos:[],gravite:"",editId:null,prevuId:null};try{$("lSubAct").hidden=false}catch(e){}try{ECH.prec={ech:[],rel:[]};$("echCard").hidden=true}catch(e){}if($("prevuBanner")) $("prevuBanner").hidden=true;$("fObs").value="";$("fReco").value="";$("fDec").checked=false;$("fRep").value="";$("fSurf").value="";$("fMarq").checked=false;if($("fAcces").options.length){$("fAcces").value="";majAccesLibre(false)}
   renderPlan([]);majAv([]);renderAtelier(null);$("fDate").value=today();/* v1.57 : chaque nouveau constat repart sur la date du jour */majPropDate();renderThumbs();renderGrav();$("formTitle").textContent="Nouveau constat";$("bSave").textContent="Enregistrer le constat";$("bCancelEdit").hidden=true;majCtxPrec()}
+function normTxt(t){return String(t||"").replace(/<[^>]*>/g," ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
+// v2.79 : doublons dans un constat atelier (règle : chaque fait une seule fois) ; avertissement NON bloquant
+function detecterDoublons(){const w=[],obs=normTxt($("fObs").value),mObs=obs.split(" ");const A=lireAtelier();
+  for(const v of A.vig){const i=v.indexOf(VIG_SEP);if(i<0) continue;const n=v.slice(i+VIG_SEP.length).trim(),nn=normTxt(n);if(nn.length<20||!obs) continue;
+    const mots=nn.split(" ");const proche=obs.includes(nn)||(mots.length>=6&&mots.filter(x=>mObs.includes(x)).length/mots.length>=0.8);
+    if(proche) w.push(`Commentaire de vigilance déjà dans l'Observation : « ${n.slice(0,70)}${n.length>70?"…":""} »`)}
+  for(const c of A.ctl){const nom=c.controle||"";
+    if(/\b(received|ok|nok|passed|conform\w*)\b/i.test(nom)||/\b\d{1,2}[\/.-]\d{1,2}([\/.-]\d{2,4})?\b/.test(nom)) w.push(`Nom de contrôle avec un résultat ou une date : « ${nom.slice(0,70)} » (le rapport ajoute la date et le résultat)`);
+    const r=normTxt(c.remarque);if(r.length>=25&&obs.includes(r)) w.push(`Remarque de contrôle déjà dans l'Observation : « ${c.remarque.slice(0,70)}${c.remarque.length>70?"…":""} »`)}
+  return w.slice(0,6)}
+// v2.79 : dupliquer un constat (sans les photos)
+async function dupliquerEntry(id){const en=await tx("entries","readonly",s=>s.get(id));if(!en) return;
+  if(en.suivi){toast("Le suivi des travaux d'une zone ne se duplique pas.",4000);return}
+  BR.silence=true;try{await editEntry2(en,id)}finally{BR.silence=false}
+  form.editId=null;form.prevuId=null;form.photos=[];form.suivi=null;
+  $("fDate").value=today();document.querySelectorAll("#atCtl .atDate").forEach(x=>{x.value=$("fDate").value});
+  $("formTitle").textContent="Nouveau constat (copie du constat du "+frDate(en.date)+")";$("bSave").textContent="Enregistrer le constat";$("bCancelEdit").hidden=false;
+  renderThumbs();renderGrav();updatePath();majBarreSaisie();planifierBrouillon(true);
+  toast("Constat copié sans les photos : change ce qui diffère (sous-équipement, date…), ajoute les photos, puis enregistre.",6500)}
+// v2.79 : liste « Opération ITP » (revue d'ITP validée dans la Toolbox PC)
+function majListeItp(){const m=curMission();const dl=$("itpOpsList");if(dl){dl.innerHTML="";for(const x of (m&&Array.isArray(m.itp)?m.itp:[])){const o=document.createElement("option");o.value=x;dl.append(o)}}
+  const info=$("itpInfo");if(info) info.textContent=m&&Array.isArray(m.itp)&&m.itp.length?`${m.itp.length} opération(s) chargée(s)${m.itpInfo?" : "+m.itpInfo:""}.`:"Aucune liste chargée : saisie libre dans « Opération ITP »."}
+async function itpImporter(file){let j;try{j=JSON.parse((await file.text()).replace(/^\uFEFF/,""))}catch(e){toast("Fichier illisible (un fichier JSON de revue d'ITP est attendu).",5000);return}
+  if(!j||!Array.isArray(j.lignes)){toast("Ce fichier n'est pas une revue d'ITP (liste « lignes » absente).",5000);return}
+  if(j.statut&&j.statut!=="validé"&&!confirm(`Cette revue d'ITP n'est pas validée (statut : ${j.statut}).\n\nOK : l'utiliser quand même\nAnnuler : abandonner`)) return;
+  const liste=[];for(const l of j.lignes){if(!l||l.statut==="ignoré") continue;const num=String(l.id||"").trim();if(!num) continue;
+    const id=(num+(l.suffixe?" "+String(l.suffixe).trim():"")).trim();const t=String(l.libelle_court||l.libelle_origine||"").replace(/\s+/g," ").trim().slice(0,110);liste.push(t?id+" – "+t:id)}
+  const m=curMission();if(!m){toast("Aucun projet actif.");return}
+  m.itp=[...new Set(liste)];const idn=j.identite||{};m.itpInfo=[idn.numero,idn.revision?"rév "+idn.revision:"",j.statut?"("+j.statut+")":""].filter(Boolean).join(" ");
+  m.modifieLe=new Date().toISOString();await saveMissions();majListeItp();toast(`${m.itp.length} opération(s) ITP chargée(s) : proposées dans « Opération ITP ».`,5000)}
 async function nomPris(n,id){const r=await getPhoto(n);return !!r&&r.entry!==id}
 async function saveEntry(){
   const e=curEq(),a=curAct();if(!e||!a){toast("Choisis un équipement et une activité dans la liste.");return}
   if($("fSub").value===""){toast("Choisis un sous-équipement dans la liste.");return}
   if(!form.photos.length&&!$("fObs").value.trim()&&!(form.suivi&&(lireAv().length||echListe("ech").length||echListe("rel").length))){toast("Ajoute au moins une photo ou une observation.");return}
+  if(estAtelier()){const dbl=detecterDoublons();if(dbl.length&&!confirm("Doublons possibles dans ce constat (chaque fait ne doit figurer qu'une fois) :\n\n- "+dbl.join("\n- ")+"\n\nOK : enregistrer quand même\nAnnuler : revenir corriger")) return}
   // v2.61 : rappel NON BLOQUANT : garnissage saisi sans échantillon de production ce jour-là (API 936 §8.4)
   if(form.suivi&&!estInitiale(a)&&!estAtelier()){const dj=$("fDate").value||today();const o=form.editId?await tx("entries","readonly",s=>s.get(form.editId)):null;
     if(etapesChangees(o).some(x=>estGarnissage(x.nom)&&(x.libere||(x.pct!=null&&x.pct>0)))&&!echListe("ech").some(x=>(x.date||dj)===dj)
@@ -3354,7 +3399,7 @@ async function initTrad(){if(!("Translator" in self)||/Android|iPhone|iPad|Mobil
   $("bTAll").onclick=()=>traduireLignes(T.rows.map((_,i)=>i),false);$("bTSave").onclick=enregistrerCsv;
   window.addEventListener("beforeunload",e=>{if(T.modif){e.preventDefault();e.returnValue=""}})}
 /* ---------- navigation ---------- */
-function showView(v){if(v!=="journal") PREP=null;if(v!=="galerie"&&GAL.sel) galQuitterSel(false);for(const s of ["accueil","saisie","constats","suivi","journal","galerie","reglages","trad","pdfs","apq"]) $("v-"+s).hidden=s!==v;$("saisieBar").hidden=v!=="saisie";if(v==="saisie") majBarreSaisie();
+function showView(v){if(v!=="journal") PREP=null;if(v!=="galerie"&&GAL.sel) galQuitterSel(false);for(const s of ["accueil","saisie","constats","suivi","journal","galerie","reglages","trad","pdfs","apq"]) $("v-"+s).hidden=s!==v;$("saisieBar").hidden=v!=="saisie";if(v==="saisie") majBarreSaisie();if(v==="reglages"){try{majListeItp()}catch(e){}}
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));
   if(v==="journal") renderJournal();if(v==="constats") renderConstats();if(v==="suivi") renderSuivi();if(v==="apq") renderApq();if(v==="galerie") chargerGalerie().then(renderGalerie);if(v==="reglages") renderCfg();if(v==="accueil") renderAccueil();if(v==="pdfs") renderPdfs();window.scrollTo(0,0)}
 
@@ -3382,6 +3427,7 @@ function ligneConstat(e){const r=document.createElement("div");r.className="cst"
     if(o){JOURNAL_OUVERTS.add(e.id);if(!ap.dataset.fait){ap.dataset.fait="1";remplirApercu(ap,e)}}else JOURNAL_OUVERTS.delete(e.id)};
   bO.onclick=()=>basculer(ap.hidden);basculer(JOURNAL_OUVERTS.has(e.id));acts.append(bO);r.querySelector("img").onclick=()=>bO.click();
   const bE=document.createElement("button");bE.type="button";bE.textContent="Modifier";bE.onclick=()=>editEntry(e.id);acts.append(bE);
+  if(!e.suivi){const bD=document.createElement("button");bD.type="button";bD.textContent="⧉ Dupliquer";bD.title="Nouveau constat avec le même contenu, sans les photos";bD.onclick=()=>dupliquerEntry(e.id);acts.append(bD)}
   // v2.57 : suivi des travaux (un constat par zone, mis à jour à chaque passage)
   if(e.suivi){bE.textContent="🔧 Mettre à jour l'avancement";const pl=document.createElement("span");pl.className="pill";pl.style.background="#2e7d4f";pl.textContent="Suivi";t.prepend(pl);if(e.suivi.source){const ps=document.createElement("span");ps.className="pill";ps.style.background=e.suivi.source==="project"?"#3a5f9a":"#8a5a14";ps.textContent=e.suivi.source==="project"?"Scope de base":"Extraworks";pl.after(ps)}}
   // v2.68 : corriger le DERNIER passage du suivi tant que le constat n'est pas envoyé au PC
@@ -4314,6 +4360,7 @@ document.addEventListener("paste",e=>{if(e.defaultPrevented||!DEPOT||!DEPOT.el.i
   const cd=e.clipboardData;let fs=[...(cd&&cd.files||[])];
   if(!fs.length) for(const it of cd&&cd.items||[]){if(it.kind==="file"){const f=it.getAsFile();if(f) fs.push(f)}}
   fs=fs.filter(f=>depotAccepte(DEPOT.input,f));if(!fs.length) return;e.preventDefault();
+  if(DEPOT.input&&DEPOT.input.id==="iGal"&&!confirm("Ajouter l'image collée (presse-papiers ou capture d'écran) comme photo de ce constat ?")) return;
   const n=new Date(),nm=`Capture ${today()} ${pad(n.getHours())}h${pad(n.getMinutes())}`;
   fs=fs.map(f=>f.name&&f.name!=="image.png"?f:new File([f],nm+"."+((f.type.split("/")[1]||"png").replace("jpeg","jpg")),{type:f.type,lastModified:Date.now()}));
   toast(`Collé : ${DEPOT.nom}.`,3000);depotLivrer(DEPOT.input,DEPOT.input.multiple?fs:fs.slice(0,1),DEPOT.avant)});
@@ -4567,6 +4614,12 @@ async function renderAccueil(){const m=CFG.mission;$("accMission").textContent=`
     const quand=vieux.toDateString()===new Date().toDateString()?"aujourd'hui":hier?"hier":"le "+frDate(vieux.toISOString().slice(0,10));
     al.textContent=`⚠ ${n} constat${n>1?"s":""} non envoyé${n>1?"s":""} au PC (le plus ancien : ${quand} à ${pad(vieux.getHours())}:${pad(vieux.getMinutes())}). Tant qu'il${n>1?"s ne sont pas envoyés, ils n'existent":" n'est pas envoyé, il n'existe"} que sur ce téléphone.`;
     al.onclick=()=>showView("journal");al.style.cursor="pointer"}
+  {const sv=$("accSauv"),mc=curMission();if(sv){const dn=mc&&mc.navetteLe?new Date(mc.navetteLe):null;const jours=dn?Math.floor((Date.now()-dn)/86400000):null;
+     const modif=en.some(e=>{const d=new Date(e.modifieLe||e.creeLe||e.date);return !isNaN(d)&&(!dn||d>dn)});let masque=false;try{masque=Date.now()-Number(localStorage.getItem("sauvMasque")||0)<7*86400000}catch(e){}
+     const aff=en.length>0&&modif&&(dn===null||jours>=3)&&!masque;sv.hidden=!aff;
+     if(aff){sv.textContent="";const t=document.createElement("span");t.textContent=dn?`💾 Dernière navette (sauvegarde complète de ce projet) : il y a ${jours} jour(s) ; des constats ont changé depuis. `:"💾 Aucune navette (sauvegarde complète) créée sur cet appareil pour ce projet. ";sv.append(t);
+       const g=document.createElement("button");g.type="button";g.className="ghost";g.textContent="Créer une navette";g.onclick=()=>{showView("reglages");try{$("navTout").scrollIntoView({block:"center"})}catch(e){}};
+       const x=document.createElement("button");x.type="button";x.className="ghost";x.textContent="Masquer 7 jours";x.onclick=()=>{try{localStorage.setItem("sauvMasque",String(Date.now()))}catch(e){}sv.hidden=true};sv.append(g,x)}}}
   afficherBrouillon();
   try{const lp=(await tousPdfs()).filter(p=>p.mission&&p.mission.id===m.id);const np=new Set(lp.map(p=>p.doc&&p.doc.ref||p.id)).size;const na=lp.filter(p=>p.doc&&p.doc.ref&&!p.doc.envoyePC&&p.doc.statut!=="revisee").length;$("accPdfs").textContent=np?[`${np} document(s)`,na?`${na} à envoyer`:""].filter(Boolean).join(" · "):"Aucun"}catch(e){}
   $("accTrad").hidden=!TRAD_DISPO;majAccSuivi()}
@@ -4759,10 +4812,12 @@ function renderVig(coches){coches=coches||[];const box=$("atVig");box.innerHTML=
     const note=document.createElement("input");note.type="text";note.className="vigNote";note.maxLength=600;note.autocomplete="off";note.placeholder=T("Commentaire sur ce point (facultatif)");note.value=dansListe?(notes.get(p)||""):"";note.hidden=!note.value;const cpt=document.createElement("small");cpt.className="vigCpt";const majCpt=()=>{cpt.textContent=note.value.length+" / 600"};majCpt();cpt.hidden=note.hidden;
     const bt=document.createElement("button");bt.type="button";bt.className="vigNoteBtn"+(note.value?" on":"");bt.textContent="💬";bt.title=T("Ajouter un commentaire à ce point");bt.setAttribute("aria-label",bt.title);
     if(!dansListe) bt.hidden=true;
-    bt.onclick=()=>{note.hidden=!note.hidden;cpt.hidden=note.hidden;if(!note.hidden) note.focus();else if(!note.value.trim()) bt.classList.remove("on")};
-    note.oninput=()=>{majCpt();if(note.value.trim()&&!c.checked) c.checked=true;bt.classList.toggle("on",!!note.value.trim());planifierBrouillon(false)};
+    const bx=document.createElement("button");bx.type="button";bx.className="vigNoteBtn vigNoteX";bx.textContent="✕";bx.title=T("Effacer ce commentaire");bx.setAttribute("aria-label",bx.title);bx.hidden=note.hidden||!note.value;
+    bx.onclick=()=>{note.value="";majCpt();note.hidden=true;cpt.hidden=true;bt.classList.remove("on");bx.hidden=true;planifierBrouillon(false)};
+    bt.onclick=()=>{note.hidden=!note.hidden;cpt.hidden=note.hidden;bx.hidden=note.hidden||!note.value;if(!note.hidden) note.focus();else if(!note.value.trim()) bt.classList.remove("on")};
+    note.oninput=()=>{majCpt();bx.hidden=!note.value;if(note.value.trim()&&!c.checked) c.checked=true;bt.classList.toggle("on",!!note.value.trim());planifierBrouillon(false)};
     c.onchange=()=>planifierBrouillon(false);
-    d.append(l,bt,note,cpt);box.append(d)}
+    d.append(l,bt,bx,note,cpt);box.append(d)}
   if(!pts.length&&!extra.length) box.innerHTML='<p class="hint">Aucun point de vigilance pour cette opération (listes dans l\'onglet Projets).</p>';
   const dl=$("atCtlList");dl.innerHTML="";for(const p of pts){const o=document.createElement("option");o.value=p;dl.append(o)}}
 const RES_CLS={OK:"rOK",NOK:"rNOK",REPORTE:"rREP",SO:"rSO"};
@@ -4775,7 +4830,7 @@ function ctlLigne(x){x=x||{};const d=document.createElement("div");d.className="
   d.querySelector(".atDate").value=x.date||$("fDate").value||today();d.querySelector(".atNom").value=x.controle||"";d.querySelector(".atRes").value=x.resultat||"";d.querySelector(".atRemI").value=x.remarque||"";{const t=d.querySelector(".atRemI");t.addEventListener("input",()=>autoH(t));d.dataset.lib=(typeof tradUI==="function"&&tradUI("Contrôle"))||"Contrôle"}
   {const sr=d.querySelector(".atRes");sr.addEventListener("change",()=>colRes(d));colRes(d)}
   d.querySelector(".atDel").onclick=()=>{d.remove();planifierBrouillon(false)};$("atCtl").append(d);autoH(d.querySelector(".atRemI"));requestAnimationFrame(()=>autoH(d.querySelector(".atRemI")));return d}
-function renderAtelier(d){if(!$("atCard")) return;d=d||{op:"",vig:[],ctl:[]};$("fOpItp").value=d.op||"";
+function renderAtelier(d){if(!$("atCard")) return;d=d||{op:"",vig:[],ctl:[]};$("fOpItp").value=d.op||"";try{majListeItp()}catch(e){}
   let choix=vigPourActivite();const vig=d.vig||[];
   if(vig.length){const L=vigListes();const best=L.map(x=>[x.nom,vig.filter(p=>vigSplit(p,x.points)).length]).sort((a,b)=>b[1]-a[1])[0];if(best&&best[1]) choix=best[0]}
   AT_SEL_AUTO=!vig.length;remplirSelVig(choix);renderVig(vig);$("atCtl").innerHTML="";for(const c of d.ctl||[]) ctlLigne(c);AT_MAT=Array.isArray(d.mat)?d.mat.slice():[];renderAtMat();majAtMat()}
@@ -6528,7 +6583,7 @@ async function start(){
   kvGet("picker").then(v=>appliquerPicker(v||"1")).catch(()=>appliquerPicker("1"));
   $("cPicker").onchange=e=>{appliquerPicker(e.target.value);kvSet("picker",e.target.value).catch(()=>{});toast("Sélecteur de photos : variante "+e.target.value+". Essaie « Choisir dans la galerie ».")};
   $("iCam").onchange=e=>{const f=[...e.target.files];e.target.value="";addFiles(f)};$("bEchAdd").onclick=()=>echAjouter("ech");$("bEchCopie").onclick=()=>echAjouter("ech",true);$("bRelAdd").onclick=()=>echAjouter("rel");$("bRelCopie").onclick=()=>echAjouter("rel",true);$("iEchCam").onchange=e=>{const f=[...e.target.files];e.target.value="";echPhotos(f)};$("iEchGal").onchange=e=>{const f=[...e.target.files];e.target.value="";echPhotos(f)};$("iGal").onchange=e=>{const f=[...e.target.files];e.target.value="";addFiles(f)};
-  $("bSave").onclick=saveEntry;$("bCancelEdit").onclick=()=>{resetForm(true);viderCtx();effacerBrouillon()};$("bCtxPrec").onclick=reprendreCtxPrec;
+  $("bSave").onclick=saveEntry;$("sbSave").onclick=()=>$("bSave").click();$("bItpCharge").onclick=()=>$("iItp").click();$("iItp").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f) itpImporter(f)};$("bItpVide").onclick=async()=>{const m=curMission();if(!m||!(m.itp||[]).length) return;if(!confirm("Vider la liste « Opération ITP » de ce projet ?")) return;delete m.itp;delete m.itpInfo;m.modifieLe=new Date().toISOString();await saveMissions();majListeItp();toast("Liste ITP vidée.")};$("bCancelEdit").onclick=()=>{resetForm(true);viderCtx();effacerBrouillon()};$("bCtxPrec").onclick=reprendreCtxPrec;
   $("bSend").onclick=async()=>{if(PREP&&PREP.files.length) sendEntries(PREP.list,PREP.files);else{const l=await selectionEnvoi();if(l.length) sendEntries(l)}};
   $("bPdfSel").onclick=async()=>pdfRapide(await selectionEnvoi());
   $("bPretPartager").onclick=async()=>{const f=FICHIERS_PRETS;if(!f) return;$("pretCard").hidden=true;
