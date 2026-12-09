@@ -274,6 +274,7 @@ body .apqst,body .suGrp,body .acc-grp{font-size:1.05rem;font-weight:800;color:va
 body:not(.atelier) #lOpItp{display:none!important}
 .cst .pill.num{background:#475569!important;color:#fff;margin-right:6px}
 #kMasq,#kOrdre{margin:6px 8px 10px 0}
+.vigAdd{display:grid;grid-template-columns:1fr;gap:6px;margin:8px 0 12px}.vigAdd button{justify-self:start}.vigAdd .toggle{font-size:.9em}
 .ghDate{display:flex;align-items:center;gap:6px;margin:0;font-weight:600}.ghDate input{width:auto;min-width:150px;margin:0}
 .acc-clos{margin-top:8px;padding:8px 10px;border-radius:8px;background:#fde7c7;color:#7a3e00;font-weight:600}#closInfo:empty{display:none}
 .atLot{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:end;padding:8px 0;border-top:1px dashed var(--line)}.atLot .atDel{justify-self:end;grid-column:2}#atProdInfo:empty{display:none}
@@ -595,6 +596,9 @@ main input[list]::placeholder{color:#4f7a5c}
     <label>Liste des points de vigilance<select id="atVigSel"></select></label>
     <p class="hint">Coche les points vérifiés : ils sont repris dans le WIR. 💬 : ajouter un commentaire au point (il suit le point dans le rapport).</p>
     <div id="atVig"></div>
+    <div class="vigAdd"><input type="text" id="vigAddTxt" maxlength="200" autocomplete="off" placeholder="Point supplémentaire (besoin spécifique)" aria-label="Point de vigilance supplémentaire">
+      <button type="button" id="vigAddBtn">＋ Point de vigilance</button>
+      <label class="toggle"><input type="checkbox" id="vigAddProj"> Ajouter aussi à la liste du projet (proposé dans les constats suivants)</label></div>
     <div id="atMatBox" hidden><p class="atGrp">Matériel utilisé</p><div id="atMat"></div></div>
     <p class="atGrp">Contrôles datés</p>
     <p class="hint">Contrôle : écris seulement le nom du contrôle. La date et le résultat sont ajoutés automatiquement dans le rapport.</p>
@@ -1053,7 +1057,7 @@ main input[list]::placeholder{color:#4f7a5c}
 
 <script>
 "use strict";
-const APP_VERSION="2.85";
+const APP_VERSION="2.86";
 const GRAVITES=["OK","Mineur","À réparer","Critique","Non inspecté","Info"];
 const GCOL={"OK":"var(--ok)","Mineur":"var(--minor)","À réparer":"var(--repair)","Critique":"var(--crit)","Non inspecté":"var(--na)","Info":"var(--na)"};
 const TEMPLATES={
@@ -4790,7 +4794,19 @@ const AT_RES=[["OK","OK"],["NOK","NOK"],["REPORTE","Reporté"],["SO","S.O."]];
 const AT_RES_LIB=c=>(AT_RES.find(x=>x[0]===c)||[c,c])[1];
 let AT_SEL_AUTO=true;
 function vigListes(){return parseVig(CFG.vigilance)}
-function vigPourActivite(){if(typeof estSubInfo==="function"&&estSubInfo()) return "";const L=vigListes();const a=curAct(),sa=subActObj();const sub=$("fSub").value?($("fSub").selectedOptions[0]?.textContent||""):"";
+// v2.86 : point de vigilance supplémentaire saisi dans le constat (besoin spécifique), éventuellement ajouté à la liste du projet
+async function vigAjouterPoint(){const tx0=$("vigAddTxt").value.replace(/\s+/g," ").trim();if(!tx0){$("vigAddTxt").focus();return}
+  const coches=lireVig();if(coches.some(c=>c===tx0||c.startsWith(tx0+VIG_SEP))){toast("Ce point est déjà coché.");return}
+  if($("vigAddProj").checked){const m=curMission();
+    let sec=$("atVigSel").value;if(!sec){const sa=subActObj(),a=curAct();sec=(sa&&sa.nom)||(a&&a.nom)||"Général"}
+    const lignes=String(m.vigilance||"").split(/\r?\n/);let i=lignes.findIndex(l=>l.trim()&&!/^[-•–]/.test(l.trim())&&norm(l)===norm(sec));
+    if(i<0){while(lignes.length&&!lignes[lignes.length-1].trim()) lignes.pop();lignes.push(sec,"- "+tx0)}
+    else{let j=i+1;while(j<lignes.length&&/^\s*[-•–]/.test(lignes[j])) j++;lignes.splice(j,0,"- "+tx0)}
+    m.vigilance=lignes.join("\n");CFG.vigilance=m.vigilance;m.modifieLe=new Date().toISOString();await saveMissions();
+    remplirSelVig(sec);toast(`Point ajouté à la liste « ${sec} » du projet. Pense à le reporter aussi dans le Modèle atelier de la Toolbox.`,6000)}
+  renderVig([...coches,tx0]);$("vigAddTxt").value="";$("vigAddProj").checked=false;planifierBrouillon(false)}
+function vigPourActivite(){const L=vigListes();   // v2.86 : plus d'exception pour Fiche technique / N° de lot (listes ajoutées au modèle le 10/12/2026)
+  const a=curAct(),sa=subActObj();const sub=$("fSub").value?($("fSub").selectedOptions[0]?.textContent||""):"";
   for(const n of [sub,sub.split(/\s+[–-]\s+/)[0]]){const k=norm(n);const t=k&&L.find(x=>norm(x.nom)===k);if(t) return t.nom}
   for(const n of [sa&&sa.nom,a&&a.nom].filter(Boolean)){const k=norm(n);const t=L.find(x=>norm(x.nom)===k)||L.find(x=>norm(x.nom)&&(k.includes(norm(x.nom))||norm(x.nom).includes(k)));if(t) return t.nom}
   return ""}
@@ -4877,11 +4893,12 @@ function renderAtelier(d){if(!$("atCard")) return;d=d||{op:"",vig:[],ctl:[]};$("
   if(vig.length){const L=vigListes();const best=L.map(x=>[x.nom,vig.filter(p=>vigSplit(p,x.points)).length]).sort((a,b)=>b[1]-a[1])[0];if(best&&best[1]) choix=best[0]}
   AT_SEL_AUTO=!vig.length;remplirSelVig(choix);renderVig(vig);$("atCtl").innerHTML="";for(const c of d.ctl||[]) ctlLigne(c);AT_MAT=Array.isArray(d.mat)?d.mat.slice():[];renderAtMat();majAtMat()
   if($("atProd")){AT_PROD_AUTRE=false;$("atProd").value=d.prod||"";$("atLots").innerHTML="";for(const l of d.lots||[]) lotLigne(l);majAtProd()}}
-function majAtelier(){if(!$("atCard")||!estAtelier()) return;if(!majAtelier.lie){majAtelier.lie=true;$("fSub").addEventListener("change",()=>{matActAuto();majAtelier();majInfo()});$("fSubAct").addEventListener("change",()=>{majAtProd();majInfo()})}majAtMat();majAtProd();const v=lireVig();
+function majAtelier(){if(!$("atCard")||!estAtelier()) return;if(!majAtelier.lie){majAtelier.lie=true;$("fSub").addEventListener("change",()=>{matActAuto();majAtelier();majInfo()});$("fSubAct").addEventListener("change",()=>{majAtProd();majInfo();majAtelier()})}majAtMat();majAtProd();const v=lireVig();
   if(AT_SEL_AUTO||!v.length){const c=vigPourActivite();if(c!==$("atVigSel").value||$("atVigSel").options.length!==vigListes().length+1){remplirSelVig(c);renderVig(v)}}}
 function ctlHtml(c){if(!c||!c.length) return "";return "<ul>"+c.map(x=>`<li>${x.date?esc(frDate(x.date))+" – ":""}${esc(x.controle||"")}${x.resultat?` : <b style="color:${({OK:"#2e7d32",NOK:"#b3261e",REPORTE:"#c76a00",SO:"#6b7280"})[x.resultat]||"inherit"}">${esc(AT_RES_LIB(x.resultat))}</b>`:""}${x.remarque?" – "+esc(x.remarque):""}</li>`).join("")+"</ul>"}
 function majVigCard(){const at=$("cType").value==="atelier";$("vigCard").hidden=!at;if(at&&!$("cVig").value.trim()) $("cVig").value=vigDefaut($("cLang").value||langueMission())}
 function initAtelier(){$("atVigSel").onchange=()=>{AT_SEL_AUTO=false;renderVig(lireVig());planifierBrouillon(false)};
+  $("vigAddBtn").onclick=()=>vigAjouterPoint();$("vigAddTxt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();vigAjouterPoint()}});
   $("atCtlAdd").onclick=()=>{const d=ctlLigne(null);d.querySelector(".atNom").focus();planifierBrouillon(false)};
   $("bClos").onclick=()=>basculerClos();try{majClos()}catch(e){}
   $("atLotAdd").onclick=()=>{const d=lotLigne(null);majAtProd();d.querySelector(".lotNo").focus();planifierBrouillon(false)};
