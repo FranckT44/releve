@@ -273,7 +273,9 @@ body .apqst,body .suGrp,body .acc-grp{font-size:1.05rem;font-weight:800;color:va
 .atRow::before{content:attr(data-lib) " " counter(ctl);grid-area:h;font-weight:800;font-size:1.05rem;color:var(--fg)}
 body:not(.atelier) #lOpItp{display:none!important}
 .cst .pill.num{background:#475569!important;color:#fff;margin-right:6px}
-#kMasq{margin:6px 0 10px}
+#kMasq,#kOrdre{margin:6px 8px 10px 0}
+.acc-clos{margin-top:8px;padding:8px 10px;border-radius:8px;background:#fde7c7;color:#7a3e00;font-weight:600}#closInfo:empty{display:none}
+.atLot{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:end;padding:8px 0;border-top:1px dashed var(--line)}.atLot .atDel{justify-self:end;grid-column:2}#atProdInfo:empty{display:none}
 .atGrp{font-weight:700;margin:14px 0 4px}
 .partage-ov{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}.partage-ov .card{max-width:460px;width:100%;margin:0}.partage-ov .pcol{flex-direction:column;align-items:stretch}
 .visList .vx{min-width:52px;font-weight:700}.visList .vx.plus{background:var(--c-violet-b);color:#fff;border-color:var(--c-violet-b)}
@@ -484,7 +486,7 @@ main input[list]::placeholder{color:#4f7a5c}
 <!-- ============ ACCUEIL ============ -->
 <section id="v-accueil">
   <div class="acc-titre"><span>The 982 Inspector Toolbox</span><span class="acc-ver" id="accVer"></span></div>
-  <div class="card c-bleu acc-tete"><h2>Projet actif</h2><div class="acc-mission" id="accMission"></div><div class="hint" id="accInfo"></div><div class="acc-alerte" id="accAlerte" hidden></div><div class="acc-alerte" id="accSauv" hidden></div></div>
+  <div class="card c-bleu acc-tete"><h2>Projet actif</h2><div class="acc-mission" id="accMission"></div><div class="hint" id="accInfo"></div><div class="acc-alerte" id="accAlerte" hidden></div><div class="acc-clos" id="accClos" hidden data-noi18n></div><div class="acc-alerte" id="accSauv" hidden></div></div>
   <div class="card confirm brCard" id="brCardA" hidden><strong class="brTxt"></strong><div class="brQuoi"></div><p class="hint">Il a été gardé automatiquement (l'appli a été fermée ou rechargée avant « Enregistrer »).</p><div class="btns"><button type="button" class="primary brGo">Reprendre</button><button type="button" class="brNo">Supprimer le brouillon</button></div></div>
   <div class="acc-grille">
     <h3 class="acc-grp">Sur le terrain</h3>
@@ -594,6 +596,8 @@ main input[list]::placeholder{color:#4f7a5c}
     <p class="hint">Coche les points vérifiés : ils sont repris dans le WIR. 💬 : ajouter un commentaire au point (il suit le point dans le rapport).</p>
     <div id="atVig"></div>
     <div id="atMatBox" hidden><p class="atGrp">Matériel utilisé</p><div id="atMat"></div></div>
+    <div id="atProdBox" hidden><p class="atGrp">Produit</p><label>Produit (liste du projet)<input type="text" id="atProd" list="atProdList" autocomplete="off" maxlength="120" placeholder="Choisir le produit"></label><datalist id="atProdList"></datalist><p class="hint" id="atProdInfo" data-noi18n></p>
+      <div id="atLotBox" hidden><p class="atGrp">Lots</p><p class="hint">Un lot par ligne : n° de lot, date de fabrication, date limite d'utilisation, quantité. Repris en tableau dans le WIR.</p><div id="atLots"></div><button type="button" class="ghost" id="atLotAdd">＋ Lot</button></div></div>
     <p class="atGrp">Contrôles datés</p>
     <p class="hint">Contrôle : écris seulement le nom du contrôle. La date et le résultat sont ajoutés automatiquement dans le rapport.</p>
     <div id="atCtl"></div>
@@ -704,7 +708,7 @@ main input[list]::placeholder{color:#4f7a5c}
     <div class="row2"><label>Équipement<select id="kEq"></select></label><label>Statut<select id="kSt"><option value="">Tous</option><option value="prevu">Prévus</option><option value="aenv">À envoyer</option><option value="env">Envoyés</option></select></label></div>
     <label>Activité<select id="kAct"></select></label>
     <p class="stat" id="kInfo"></p>
-    <button type="button" class="ghost" id="kMasq" data-noi18n aria-pressed="false"></button>
+    <div><button type="button" class="ghost" id="kMasq" data-noi18n aria-pressed="false"></button><button type="button" class="ghost" id="kOrdre" data-noi18n aria-pressed="false"></button></div>
     <p class="hint">Tous les constats du projet, par équipement et sous-zone, dans l'ordre de la liste. Les constats prévus (pas encore commencés) sont en grisé. L'envoi au PC se fait depuis le Journal.</p>
     <p class="hint">Touche le nom d'un équipement, ou d'une sous-zone qui a plusieurs constats, pour la déplier ou la replier.</p>
     <div class="btns"><button type="button" class="ghost" id="kTousFerme">Tout replier</button><button type="button" class="ghost" id="kTousOuvre">Tout déplier</button></div>
@@ -798,7 +802,9 @@ main input[list]::placeholder{color:#4f7a5c}
     <div class="btns">
       <button class="primary" id="bNew" type="button">Nouveau projet</button>
       <button id="bArch" type="button">Archiver</button>
+      <button id="bClos" type="button" data-noi18n></button>
     </div>
+    <p class="hint" id="closInfo" data-noi18n></p>
     <label class="toggle"><input type="checkbox" id="mShowArch"> Afficher les projets archivés</label>
     <div id="newCard" class="card confirm" hidden>
       <strong>Nouveau projet</strong>
@@ -1049,7 +1055,7 @@ main input[list]::placeholder{color:#4f7a5c}
 
 <script>
 "use strict";
-const APP_VERSION="2.79";
+const APP_VERSION="2.82";
 const GRAVITES=["OK","Mineur","À réparer","Critique","Non inspecté","Info"];
 const GCOL={"OK":"var(--ok)","Mineur":"var(--minor)","À réparer":"var(--repair)","Critique":"var(--crit)","Non inspecté":"var(--na)","Info":"var(--na)"};
 const TEMPLATES={
@@ -1244,7 +1250,7 @@ async function loadCfg(){
   let act=null;try{act=await kvGet("active")}catch(e){}
   setActive(MISSIONS.find(m=>m.id===act&&!m.archive)||MISSIONS.find(m=>!m.archive)||MISSIONS[0])}
 function setActive(m){CFG={mission:{id:m.id,no:m.no,client:m.client,inspecteur:m.inspecteur,dossierPC:m.dossierPC,...socMission(m),...(m.dico&&m.dico.length?{dico:m.dico}:{}),...(m.typeProjet==="atelier"?{typeProjet:"atelier"}:{})},equipements:m.equipements,activites:m.activites,vigilance:m.vigilance||""};document.body.classList.toggle("atelier",m.typeProjet==="atelier");
-  EQ=parseTree(CFG.equipements);ACT=parseTree(CFG.activites);kvSet("active",m.id).catch(()=>{})}
+  EQ=parseTree(CFG.equipements);ACT=parseTree(CFG.activites);kvSet("active",m.id).catch(()=>{});try{majClos()}catch(e){}}
 const curMission=()=>MISSIONS.find(m=>m.id===CFG.mission.id);
 const belongs=e=>e.mission&&(e.mission.id?e.mission.id===CFG.mission.id:e.mission.no===CFG.mission.no);
 async function saveMissions(){await kvSet("missions",MISSIONS)}
@@ -1340,7 +1346,7 @@ function detecterDoublons(){const w=[],obs=normTxt($("fObs").value),mObs=obs.spl
     const r=normTxt(c.remarque);if(r.length>=25&&obs.includes(r)) w.push(`Remarque de contrôle déjà dans l'Observation : « ${c.remarque.slice(0,70)}${c.remarque.length>70?"…":""} »`)}
   return w.slice(0,6)}
 // v2.79 : dupliquer un constat (sans les photos)
-async function dupliquerEntry(id){const en=await tx("entries","readonly",s=>s.get(id));if(!en) return;
+async function dupliquerEntry(id){if(refusClos()) return;const en=await tx("entries","readonly",s=>s.get(id));if(!en) return;
   if(en.suivi){toast("Le suivi des travaux d'une zone ne se duplique pas.",4000);return}
   BR.silence=true;try{await editEntry2(en,id)}finally{BR.silence=false}
   form.editId=null;form.prevuId=null;form.photos=[];form.suivi=null;
@@ -1360,7 +1366,7 @@ async function itpImporter(file){let j;try{j=JSON.parse((await file.text()).repl
   m.itp=[...new Set(liste)];const idn=j.identite||{};m.itpInfo=[idn.numero,idn.revision?"rév "+idn.revision:"",j.statut?"("+j.statut+")":""].filter(Boolean).join(" ");
   m.modifieLe=new Date().toISOString();await saveMissions();majListeItp();toast(`${m.itp.length} opération(s) ITP chargée(s) : proposées dans « Opération ITP ».`,5000)}
 async function nomPris(n,id){const r=await getPhoto(n);return !!r&&r.entry!==id}
-async function saveEntry(){
+async function saveEntry(){if(refusClos()) return;
   const e=curEq(),a=curAct();if(!e||!a){toast("Choisis un équipement et une activité dans la liste.");return}
   if($("fSub").value===""){toast("Choisis un sous-équipement dans la liste.");return}
   if(!form.photos.length&&!$("fObs").value.trim()&&!(form.suivi&&(lireAv().length||echListe("ech").length||echListe("rel").length))){toast("Ajoute au moins une photo ou une observation.");return}
@@ -1417,7 +1423,7 @@ async function saveEntry(){
     repere:$("fRep").value.trim(),date,observation:$("fObs").value.trim(),gravite:form.gravite,recommandation:$("fReco").value.trim(),decisionClient:$("fDec").checked,surface:$("fSurf").value.trim().replace(/\s*m²?$/i,""),zonesMarquees:$("fMarq").checked,acces:accesSaisi(),
     planReparation:estInitiale(a)&&!estAtelier()?lirePlan():[],
     avancement:avSaisi,...(suiviObj?{suivi:suiviObj}:{}),
-    ...(estAtelier()?(x=>({operationItp:x.op,vigilance:x.vig,controles:x.ctl,materiels:x.mat}))(lireAtelier()):{}),
+    ...(estAtelier()?(x=>({operationItp:x.op,vigilance:x.vig,controles:x.ctl,materiels:x.mat,...(x.prod?{produit:x.prod}:{}),...(x.lots.length?{lots:x.lots}:{})}))(lireAtelier()):{}),
     photos:names,photosPrisesLe:prises,legendes:form.photos.map(p=>p.leg||""),rapport:form.photos.map(p=>p.inc!==false),originaux,dossierCible:targetDir(),envoye:false,envoyeLe:null};
   try{
     await tx("photos","readwrite",s=>{if(old) for(const n of old.photos) s.delete(n);for(const r of photoRecs) s.put(r)});
@@ -1440,7 +1446,7 @@ async function editEntry2(en,id){
   else{const e=curEq();const sub=e?.enfants.find(x=>x.nom===en.sousEquipement);if(sub) $("fSub").value=sub.code;
     else if(e&&e.enfants.length){absent($("fSub"),en.sousEquipement);toast("Le sous-équipement de ce constat n'existe plus : choisis-le à nouveau avant d'enregistrer.",6000)}}
   if(en.sousActivite) {fillSubAct(en.sousActivite.code)}
-  $("fDate").value=en.date;$("fRep").value=en.repere;$("fObs").value=en.observation;$("fReco").value=en.recommandation;$("fDec").checked=en.decisionClient;$("fSurf").value=en.surface||"";$("fMarq").checked=!!en.zonesMarquees;poserAcces(en.acces);renderPlan(en.planReparation||[]);majAv(en.avancement||[]);renderAtelier({op:en.operationItp||"",vig:en.vigilance||[],ctl:en.controles||[],mat:en.materiels||[]});
+  $("fDate").value=en.date;$("fRep").value=en.repere;$("fObs").value=en.observation;$("fReco").value=en.recommandation;$("fDec").checked=en.decisionClient;$("fSurf").value=en.surface||"";$("fMarq").checked=!!en.zonesMarquees;poserAcces(en.acces);renderPlan(en.planReparation||[]);majAv(en.avancement||[]);renderAtelier({op:en.operationItp||"",vig:en.vigilance||[],ctl:en.controles||[],mat:en.materiels||[],prod:en.produit||"",lots:en.lots||[]});
   form={photos:[],gravite:en.gravite,editId:id,suivi:en.suivi?{origine:en.suivi.origine||null,plan:en.suivi.plan||null,source:en.suivi.source||"extra"}:null};
   if(en.suivi){$("fDate").value=today();majAv(en.avancement||[])}   // v2.57 : suivi des travaux : nouveau passage = date du jour
   for(const [k,n] of en.photos.entries()){const p=await getPhoto(n);if(p) form.photos.push({id:n,blob:p.blob,thumb:p.thumb,type:p.type,prise:p.prise||null,orig:p.orig||null,annot:p.annot||null,leg:(en.legendes||[])[k]||"",inc:(en.rapport||[])[k]!==false})}
@@ -2637,9 +2643,9 @@ async function retirerDeplacees(liste,dest){let k=0;
         const o=n.replace(/\.jpg$/i,"_original.jpg");e.originaux=(e.originaux||[]).filter(y=>y!==o)});
       if(ok){await tx("photos","readwrite",s=>s.delete(n));k++}}catch(err){}}
   return k}
-function galVerrou(it){if(form.editId===it.eid){toast("Ce constat est ouvert dans l'onglet Saisie : enregistre-le ou annule la modification d'abord.",5000);return true}return false}
+function galVerrou(it){if(refusClos()) return true;if(form.editId===it.eid){toast("Ce constat est ouvert dans l'onglet Saisie : enregistre-le ou annule la modification d'abord.",5000);return true}return false}
 // modifie un constat enregistré ; il repasse « à envoyer »
-async function majEntree(id,fn){const now=new Date().toISOString();
+async function majEntree(id,fn){if(projetClos()) return;const now=new Date().toISOString();
   if(estLibre(id)){const mid=id.slice(6);const e=await libresCharger(mid);e.legendes=e.photos.map((_,k)=>e.legendes[k]||"");e.rapport=e.photos.map(()=>true);fn(e);await kvSet("libres:"+mid,e);return}
   await tx("entries","readwrite",s=>{const r=s.get(id);r.onsuccess=()=>{const e=r.result;if(!e) return;
     e.legendes=e.photos.map((_,k)=>(e.legendes||[])[k]||"");e.rapport=e.photos.map((_,k)=>(e.rapport||[])[k]!==false);
@@ -2714,6 +2720,8 @@ async function remplirApercu(ap,e){
   ajouter("Opération ITP",e.operationItp?esc(e.operationItp):"");
   ajouter("Points de vigilance vérifiés",e.vigilance&&e.vigilance.length?"<ul>"+e.vigilance.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":"");
   ajouter("Matériel utilisé",e.materiels&&e.materiels.length?esc(e.materiels.join(" · ")):"");
+  ajouter("Produit",e.produit?esc(e.produit):"");
+  ajouter("Lots",e.lots&&e.lots.length?"<ul>"+e.lots.map(l=>"<li>"+esc([l.lot,l.qte,l.fab?"fab. "+frDate(l.fab):"",l.dlu?"à utiliser avant le "+frDate(l.dlu):""].filter(Boolean).join(" · "))+"</li>").join("")+"</ul>":"");
   ajouter("Contrôles",ctlHtml(e.controles));
   ajouter("Accès au revêtement",e.acces&&e.acces.nom?esc(e.acces.nom):"");
   const surf=[e.surface?esc(e.surface)+" m²":"",e.zonesMarquees?"zone(s) déjà marquée(s)":""].filter(Boolean).join(" · ");ajouter("Surface estimée à réparer",surf);
@@ -2866,7 +2874,7 @@ async function shareFiles(list,files){
 async function markSent(){const now=new Date().toISOString();for(const id of pendingSent) JSEL.delete(id);await tx("entries","readwrite",s=>{for(const id of pendingSent){const r=s.get(id);r.onsuccess=()=>{const e=r.result;if(e){e.envoye=true;e.envoyeLe=now;s.put(e)}}}});
   await marquerDocsEnvoyes(PENDING_DOCS);PENDING_DOCS=[];
   $("sentConfirm").hidden=true;pendingSent=[];toast("Marqué comme envoyé");renderJournal();refreshBadge()}
-async function supprimerConstat(e,b){
+async function supprimerConstat(e,b){if(refusClos()) return;
   if(form.editId===e.id){toast("Ce constat est ouvert dans l'onglet Saisie : enregistre ou annule d'abord la modification.");return}
   if(!b.dataset.ok){b.dataset.ok="1";b.classList.remove("ghost");b.classList.add("danger");
     b.textContent=e.envoye?"Confirmer la suppression":"⚠ Pas envoyé au PC : supprimer quand même";
@@ -3091,7 +3099,7 @@ async function appliquerImport(d){$("impCard").hidden=true;IMPORT_EN_ATTENTE=nul
   let m=MISSIONS.find(x=>x.no===d.no);const maj=!!m;
   if(!m){m={id:newId(),archive:false};MISSIONS.push(m)}
   const v=d.modifieLe||new Date().toISOString();
-  Object.assign(m,{no:d.no,client:d.client||"",langue:d.langue||"fr",inspecteur:d.inspecteur||CFG.mission.inspecteur,dossierPC:d.dossierPC||"",societe:d.societe||"QUARTIS",activiteSociete:d.activiteSociete||"",langueRapport:d.langueRapport==="fr"||d.langueRapport==="en"?d.langueRapport:"",equipements:d.equipements,activites:d.activites,typeProjet:d.typeProjet==="atelier"?"atelier":"arret",vigilance:d.vigilance||"",dico:Array.isArray(d.dico)?d.dico:(m.dico||[]),archive:false,modifieLe:v,versionRecue:v,recuLe:new Date().toISOString()});
+  Object.assign(m,{no:d.no,client:d.client||"",langue:d.langue||"fr",inspecteur:d.inspecteur||CFG.mission.inspecteur,dossierPC:d.dossierPC||"",societe:d.societe||"QUARTIS",activiteSociete:d.activiteSociete||"",langueRapport:d.langueRapport==="fr"||d.langueRapport==="en"?d.langueRapport:"",equipements:d.equipements,activites:d.activites,...(Array.isArray(d.materiaux)?{materiaux:d.materiaux}:{}),typeProjet:d.typeProjet==="atelier"?"atelier":"arret",vigilance:d.vigilance||"",dico:Array.isArray(d.dico)?d.dico:(m.dico||[]),archive:false,modifieLe:v,versionRecue:v,recuLe:new Date().toISOString()});
   await saveMissions();await switchMission(m.id);toast(maj?`Projet ${m.no} mis à jour`:`Projet ${m.no} ajouté`)}
 /* ---------- v1.67 : programme d'arrêt préparé sur le PC (« Préparer l'arrêt », 982 Toolbox) ----------
    image programme-<N°>.jpg : JSON {schema:"releve-programme/1", id, mission:{no}, lignes:[{eq:{nom,code}, sub, act, lining, rem}]}
@@ -3399,12 +3407,24 @@ async function initTrad(){if(!("Translator" in self)||/Android|iPhone|iPad|Mobil
   $("bTAll").onclick=()=>traduireLignes(T.rows.map((_,i)=>i),false);$("bTSave").onclick=enregistrerCsv;
   window.addEventListener("beforeunload",e=>{if(T.modif){e.preventDefault();e.returnValue=""}})}
 /* ---------- navigation ---------- */
-function showView(v){if(v!=="journal") PREP=null;if(v!=="galerie"&&GAL.sel) galQuitterSel(false);for(const s of ["accueil","saisie","constats","suivi","journal","galerie","reglages","trad","pdfs","apq"]) $("v-"+s).hidden=s!==v;$("saisieBar").hidden=v!=="saisie";if(v==="saisie") majBarreSaisie();if(v==="reglages"){try{majListeItp()}catch(e){}}
+// v2.82 : cadenas du projet (projet clos) : plus de saisie, de modification ni de suppression ; consultation et envoi possibles ; réversible avec un motif
+const projetClos=()=>{const m=curMission();return m&&m.clos?m.clos:null};
+function refusClos(){const c=projetClos();if(!c) return false;toast(`Projet clos (cadenas) le ${c.le} : modification impossible. Projets › « Rouvrir ce projet » pour y revenir.`,5000);return true}
+function majClos(){const c=projetClos(),b=$("bClos");document.body.classList.toggle("clos",!!c);
+  if(b){b.textContent=c?"🔓 Rouvrir ce projet":"🔒 Clore ce projet";$("closInfo").textContent=c?`Projet clos le ${c.le}${c.motif?" – "+c.motif:""} : consultation et envoi seulement.`:""}
+  const a=$("accClos");if(a){a.hidden=!c;a.textContent=c?`🔒 Projet clos le ${c.le}${c.motif?" – "+c.motif:""} : consultation seulement`:""}}
+async function basculerClos(){const m=curMission();if(!m) return;const now=new Date(),le=now.toLocaleDateString("fr-FR")+" "+now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  if(!m.clos){const mo=prompt(`Clore le projet ${m.no} ?\n\nPlus de nouveau constat, de modification ni de suppression (préqualification comprise). Consultation, PDF et envoi au PC restent possibles. On peut le rouvrir.\n\nCommentaire :`,"Rapports finaux émis");if(mo===null) return;
+    m.clos={le,motif:mo.trim()};(m.closJournal=m.closJournal||[]).push({action:"clos",le,motif:mo.trim()})}
+  else{const mo=prompt(`Rouvrir le projet ${m.no}, clos le ${m.clos.le} ?\n\nMotif de la réouverture (obligatoire) :`,"");if(mo===null) return;if(!mo.trim()){toast("Motif obligatoire pour rouvrir le projet.");return}
+    (m.closJournal=m.closJournal||[]).push({action:"rouvert",le,motif:mo.trim()});delete m.clos}
+  m.modifieLe=now.toISOString();await saveMissions();majClos();toast(m.clos?`Projet ${m.no} clos.`:`Projet ${m.no} rouvert.`);try{renderAccueil()}catch(e){}}
+function showView(v){if(v==="saisie"&&projetClos()){refusClos();return}if(v!=="journal") PREP=null;if(v!=="galerie"&&GAL.sel) galQuitterSel(false);for(const s of ["accueil","saisie","constats","suivi","journal","galerie","reglages","trad","pdfs","apq"]) $("v-"+s).hidden=s!==v;$("saisieBar").hidden=v!=="saisie";if(v==="saisie") majBarreSaisie();if(v==="reglages"){try{majListeItp()}catch(e){}}
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));
   if(v==="journal") renderJournal();if(v==="constats") renderConstats();if(v==="suivi") renderSuivi();if(v==="apq") renderApq();if(v==="galerie") chargerGalerie().then(renderGalerie);if(v==="reglages") renderCfg();if(v==="accueil") renderAccueil();if(v==="pdfs") renderPdfs();window.scrollTo(0,0)}
 
 /* ---------- v1.70 : onglet Constats (visualisation par équipement / sous-zone ; l'envoi reste dans le Journal) ---------- */
-const CST={eq:"",act:"",st:"",ouvrir:null,masq:(()=>{try{return localStorage.getItem("kMasqEnv")==="1"}catch(e){return false}})()};
+const CST={eq:"",act:"",st:"",ouvrir:null,masq:(()=>{try{return localStorage.getItem("kMasqEnv")==="1"}catch(e){return false}})(),recent:(()=>{try{return localStorage.getItem("kOrdreRecent")==="1"}catch(e){return false}})()};
 let CST_NUM=new Map();
 function voirConstat(id){CST.ouvrir=id;CST.eq="";CST.act="";CST.st="";CST.masq=false;showView("constats")}
 function remplirFiltre(sel,items,val,tous){sel.innerHTML="";const o=document.createElement("option");o.value="";o.textContent=tous;sel.append(o);
@@ -3456,11 +3476,12 @@ async function renderConstats(){
   remplirFiltre($("kEq"),EQ,CST.eq,"Tous");remplirFiltre($("kAct"),ACT,CST.act,"Toutes");$("kSt").value=CST.st;CST.eq=$("kEq").value;CST.act=$("kAct").value;
   const nP=pv.length,nA=en.filter(e=>!e.envoye).length,nE=en.length-nA;
   $("kInfo").textContent=`${en.length+nP} constat(s) : ${nP} prévu(s), ${nA} à envoyer, ${nE} envoyé(s)`;
-  const items=[...en.map(e=>({k:"e",e,eq:e.equipement&&e.equipement.code||"",act:e.activite&&e.activite.code||"",st:e.envoye?"env":"aenv"})),
+  const items=[...(CST.recent?[...en].reverse():en).map(e=>({k:"e",e,eq:e.equipement&&e.equipement.code||"",act:e.activite&&e.activite.code||"",st:e.envoye?"env":"aenv"})),
                ...pv.map(p=>({k:"p",p,eq:p.eq||"",act:p.act||"",st:"prevu"}))]
     .filter(x=>(!CST.eq||x.eq===CST.eq)&&(!CST.act||x.act===CST.act)&&(!CST.st||x.st===CST.st)&&(!CST.masq||CST.st==="env"||x.st!=="env"));
   {const nC=CST.masq&&CST.st!=="env"?en.filter(e=>e.envoye&&(!CST.eq||(e.equipement&&e.equipement.code||"")===CST.eq)&&(!CST.act||(e.activite&&e.activite.code||"")===CST.act)).length:0;
-   const b=$("kMasq");b.textContent=CST.masq?`👁 Afficher les envoyés${nC?` (${nC} masqué${nC>1?"s":""})`:""}`:"🙈 Masquer les envoyés";b.setAttribute("aria-pressed",String(CST.masq))}
+   const b=$("kMasq");b.textContent=CST.masq?`👁 Afficher les envoyés${nC?` (${nC} masqué${nC>1?"s":""})`:""}`:"🙈 Masquer les envoyés";b.setAttribute("aria-pressed",String(CST.masq))
+   const o=$("kOrdre");o.textContent=CST.recent?"↓ Plus récent en haut":"↑ Plus ancien en haut";o.title="Touchez pour inverser l'ordre des constats dans chaque zone";o.setAttribute("aria-pressed",String(CST.recent))}
   // équipements dans l'ordre de la liste du projet, puis ceux qui n'y sont plus
   const eqs=EQ.map(q=>({code:q.code,nom:q.nom,enfants:q.enfants}));
   for(const x of items) if(x.eq&&!eqs.some(q=>q.code===x.eq)) eqs.push({code:x.eq,nom:x.k==="e"?x.e.equipement.nom:x.eq,enfants:[]});
@@ -3515,7 +3536,7 @@ function initConstats(){
   $("kTousFerme").onclick=()=>kTous(false);$("kTousOuvre").onclick=()=>kTous(true);
   $("kEq").onchange=()=>{CST.eq=$("kEq").value;renderConstats()};
   $("kAct").onchange=()=>{CST.act=$("kAct").value;renderConstats()};
-  $("kSt").onchange=()=>{CST.st=$("kSt").value;renderConstats()};$("kMasq").onclick=()=>{CST.masq=!CST.masq;try{localStorage.setItem("kMasqEnv",CST.masq?"1":"0")}catch(e){}renderConstats()}}
+  $("kSt").onchange=()=>{CST.st=$("kSt").value;renderConstats()};$("kOrdre").onclick=()=>{CST.recent=!CST.recent;try{localStorage.setItem("kOrdreRecent",CST.recent?"1":"0")}catch(e){}renderConstats()};$("kMasq").onclick=()=>{CST.masq=!CST.masq;try{localStorage.setItem("kMasqEnv",CST.masq?"1":"0")}catch(e){}renderConstats()}}
 /* ---------- v1.70 : sablier pendant les opérations longues ---------- */
 let BUSY_T=null,ATTENTE_FICHIER=null;
 function busy(txt,sub,pct){$("busyTxt").textContent=txt;$("busySub").textContent=sub||"";const bar=$("busyBar");bar.hidden=pct==null;
@@ -3617,7 +3638,7 @@ async function apqCharger(k){const id=CFG.mission.id;
   // v1.79 : inspecteur et certification API (repris du dernier rapport, sinon du projet)
   if(APQ.inspecteur==null){let d=null;try{d=await kvGet("apqInsp")}catch(e){}d=d||{};APQ.inspecteur=d.nom||CFG.mission.inspecteur||"";APQ.apiNo=d.no||"";APQ.apiType=d.type||"936"}
   return APQ}
-function apqSauver(tout){clearTimeout(APQ_T);APQ_SALE=true;const go=async()=>{if(!APQ||APQ_CONFLIT) return;
+function apqSauver(tout){if(refusClos()) return;clearTimeout(APQ_T);APQ_SALE=true;const go=async()=>{if(!APQ||APQ_CONFLIT) return;
     // v1.85 : si le rapport a été enregistré entre-temps par une autre fenêtre (ou une ancienne version de l'appli restée ouverte), on ne l'écrase pas
     let st=null;try{st=await kvGet("apq:"+APQ_M)}catch(e){}
     if(st&&st.modifieLe&&APQ_REF!==undefined&&st.modifieLe!==APQ_REF&&st.modifieLe!==APQ.modifieLe){APQ_CONFLIT=true;
@@ -4794,10 +4815,29 @@ function renderAtMat(){const box=$("atMat");if(!box) return;box.innerHTML="";
   inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();ajouter()}};inp.onchange=()=>{const v=inp.value.trim();if(v&&(APQ_LMAT||[]).includes(v)) ajouter()};
   box.append(chips,apqE("div",{class:"apqmatadd"},inp,dl,apqE("button",{type:"button",onclick:ajouter},"＋ Ajouter")))}
 // v2.32 : fiche technique et n° de lot = simple information (pas de vérification) : gravité « Info » proposée
-const estSubInfo=()=>{const t=$("fSub").value?norm($("fSub").selectedOptions[0]?.textContent||""):"";return /fiche technique|data sheet|ficha tecnica|datenblatt|\blot\b|\blote\b|batch|chargen/.test(t)};
+const estSubInfo=()=>{const t=($("fSub").value?norm($("fSub").selectedOptions[0]?.textContent||""):"")+" "+($("fSubAct").value?norm($("fSubAct").selectedOptions[0]?.textContent||""):"");return /fiche technique|data sheet|ficha tecnica|datenblatt|\blot\b|\blote\b|batch|chargen/.test(t)};   // v2.81 : aussi la sous-activité (rubrique Matériaux)
 function majInfo(){if(estAtelier()&&estSubInfo()&&!form.gravite&&!BR.silence){form.gravite="Info";renderGrav()}}
+// v2.81 : rubrique « Matériaux » (nouveau format) : produit choisi dans la liste du projet (Toolbox › Produits du projet) + lots structurés
+const estSubMatiere=()=>{const t=$("fSub").value?norm($("fSub").selectedOptions[0]?.textContent||""):"";return /^(materiaux|materials|materiales|materialien)\b/.test(t)};
+const estLotSel=()=>{const s=$("fSubAct").value?norm($("fSubAct").selectedOptions[0]?.textContent||""):"";return /\blot\b|\blote\b|batch|charge/.test(s)};
+function prodListe(){const m=curMission();return m&&Array.isArray(m.materiaux)?m.materiaux:[]}
+function majAtProd(){const b=$("atProdBox");if(!b) return;const nl=document.querySelectorAll("#atLots .atLot").length,p=$("atProd").value.trim();
+  b.hidden=!(estSubMatiere()||p||nl);if(b.hidden) return;
+  const dl=$("atProdList");dl.innerHTML="";for(const x of prodListe()){const o=document.createElement("option");o.value=x.nom;o.label=[x.fab,x.role].filter(Boolean).join(" · ");dl.append(o)}
+  const x=prodListe().find(y=>y.nom===p);
+  $("atProdInfo").textContent=x?[x.fab,x.role,x.tds?"TDS : "+x.tds:""].filter(Boolean).join(" · "):(prodListe().length?"":"Aucun produit dans ce projet : coche-les sur le PC (➕ Projet atelier… › Produits du projet) puis recharge le projet, ou tape le nom du produit.");
+  $("atLotBox").hidden=!(estLotSel()||nl)}
+function lotLigne(x){x=x||{};const d=document.createElement("div");d.className="atLot";
+  d.innerHTML=`<label>N° de lot<input type="text" class="lotNo" maxlength="60" autocomplete="off"></label><label>Quantité<input type="text" class="lotQte" maxlength="60" autocomplete="off" placeholder="ex. 40 sacs, 2 palettes"></label>`
+    +`<label>Fabrication<input type="date" class="lotFab"></label><label>Utiliser avant<input type="date" class="lotDlu"></label><button type="button" class="ghost atDel" aria-label="Supprimer ce lot">🗑</button>`;
+  d.querySelector(".lotNo").value=x.lot||"";d.querySelector(".lotQte").value=x.qte||"";d.querySelector(".lotFab").value=x.fab||"";d.querySelector(".lotDlu").value=x.dlu||"";
+  d.querySelectorAll("input").forEach(i=>i.addEventListener("input",()=>planifierBrouillon(false)));
+  d.querySelector(".atDel").onclick=()=>{d.remove();majAtProd();planifierBrouillon(false)};$("atLots").append(d);return d}
+function lireLots(){return [...document.querySelectorAll("#atLots .atLot")].map(d=>({lot:d.querySelector(".lotNo").value.trim(),fab:d.querySelector(".lotFab").value,dlu:d.querySelector(".lotDlu").value,qte:d.querySelector(".lotQte").value.trim()})).filter(x=>x.lot||x.fab||x.dlu||x.qte)}
+// v2.81 : rubrique Matériaux choisie et activité vide : l'activité « Matériaux » du modèle est proposée
+function matActAuto(){if(!estSubMatiere()||$("fAct").value) return;const o=[...$("fAct").options].find(x=>x.value&&/^([0-9]+[a-z]?\s+)?(materiaux|materials|materiales|materialien)$/.test(norm(x.textContent)));if(o){$("fAct").value=o.value;$("fAct").dispatchEvent(new Event("change"))}}
 function majAtMat(){const b=$("atMatBox");if(!b) return;b.hidden=!(estSubMateriel()||AT_MAT.length)}
-function lireAtelier(){const o=$("fOpItp");if(!o) return {op:"",vig:[],ctl:[],mat:[]};return {op:o.value.trim(),vig:lireVig(),ctl:lireCtl(),mat:AT_MAT.slice()}}
+function lireAtelier(){const o=$("fOpItp");if(!o) return {op:"",vig:[],ctl:[],mat:[],prod:"",lots:[]};return {op:o.value.trim(),vig:lireVig(),ctl:lireCtl(),mat:AT_MAT.slice(),prod:$("atProd")?$("atProd").value.trim():"",lots:$("atLots")?lireLots():[]}}
 function remplirSelVig(choix){const sel=$("atVigSel");const L=vigListes();sel.innerHTML="";
   const add=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o)};add("","(aucune)");for(const x of L) add(x.nom,x.nom);
   sel.value=L.some(x=>x.nom===choix)?choix:""}
@@ -4833,13 +4873,17 @@ function ctlLigne(x){x=x||{};const d=document.createElement("div");d.className="
 function renderAtelier(d){if(!$("atCard")) return;d=d||{op:"",vig:[],ctl:[]};$("fOpItp").value=d.op||"";try{majListeItp()}catch(e){}
   let choix=vigPourActivite();const vig=d.vig||[];
   if(vig.length){const L=vigListes();const best=L.map(x=>[x.nom,vig.filter(p=>vigSplit(p,x.points)).length]).sort((a,b)=>b[1]-a[1])[0];if(best&&best[1]) choix=best[0]}
-  AT_SEL_AUTO=!vig.length;remplirSelVig(choix);renderVig(vig);$("atCtl").innerHTML="";for(const c of d.ctl||[]) ctlLigne(c);AT_MAT=Array.isArray(d.mat)?d.mat.slice():[];renderAtMat();majAtMat()}
-function majAtelier(){if(!$("atCard")||!estAtelier()) return;if(!majAtelier.lie){majAtelier.lie=true;$("fSub").addEventListener("change",()=>{majAtelier();majInfo()})}majAtMat();const v=lireVig();
+  AT_SEL_AUTO=!vig.length;remplirSelVig(choix);renderVig(vig);$("atCtl").innerHTML="";for(const c of d.ctl||[]) ctlLigne(c);AT_MAT=Array.isArray(d.mat)?d.mat.slice():[];renderAtMat();majAtMat()
+  if($("atProd")){$("atProd").value=d.prod||"";$("atLots").innerHTML="";for(const l of d.lots||[]) lotLigne(l);majAtProd()}}
+function majAtelier(){if(!$("atCard")||!estAtelier()) return;if(!majAtelier.lie){majAtelier.lie=true;$("fSub").addEventListener("change",()=>{matActAuto();majAtelier();majInfo()});$("fSubAct").addEventListener("change",()=>{majAtProd();majInfo()})}majAtMat();majAtProd();const v=lireVig();
   if(AT_SEL_AUTO||!v.length){const c=vigPourActivite();if(c!==$("atVigSel").value||$("atVigSel").options.length!==vigListes().length+1){remplirSelVig(c);renderVig(v)}}}
 function ctlHtml(c){if(!c||!c.length) return "";return "<ul>"+c.map(x=>`<li>${x.date?esc(frDate(x.date))+" – ":""}${esc(x.controle||"")}${x.resultat?` : <b style="color:${({OK:"#2e7d32",NOK:"#b3261e",REPORTE:"#c76a00",SO:"#6b7280"})[x.resultat]||"inherit"}">${esc(AT_RES_LIB(x.resultat))}</b>`:""}${x.remarque?" – "+esc(x.remarque):""}</li>`).join("")+"</ul>"}
 function majVigCard(){const at=$("cType").value==="atelier";$("vigCard").hidden=!at;if(at&&!$("cVig").value.trim()) $("cVig").value=vigDefaut($("cLang").value||langueMission())}
 function initAtelier(){$("atVigSel").onchange=()=>{AT_SEL_AUTO=false;renderVig(lireVig());planifierBrouillon(false)};
   $("atCtlAdd").onclick=()=>{const d=ctlLigne(null);d.querySelector(".atNom").focus();planifierBrouillon(false)};
+  $("bClos").onclick=()=>basculerClos();try{majClos()}catch(e){}
+  $("atLotAdd").onclick=()=>{const d=lotLigne(null);majAtProd();d.querySelector(".lotNo").focus();planifierBrouillon(false)};
+  $("atProd").addEventListener("input",()=>{majAtProd();planifierBrouillon(false)});
   $("cType").onchange=majVigCard;
   $("bVigDef").onclick=()=>{const b=$("bVigDef");if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Confirmer : remplacer les listes actuelles";return}
     b.dataset.ok="";b.textContent="Remettre les listes par défaut";$("cVig").value=vigDefaut($("cLang").value||langueMission());toast("Listes par défaut remises : touche « Enregistrer » pour les garder.",4000)};
@@ -4876,7 +4920,7 @@ let MAJ=null;
 const BR={silence:false,minuterie:null,photos:false,charge:false,session:false};
 function etatTexte(){return {mission:CFG.mission.id,t:Date.now(),eq:$("fEq").value,sub:$("fSub").value,act:$("fAct").value,subact:$("fSubAct").value,rep:$("fRep").value,date:$("fDate").value,
   obs:$("fObs").value,reco:$("fReco").value,dec:$("fDec").checked,surf:$("fSurf").value,marq:$("fMarq").checked,acces:$("fAcces").value,accesLibre:$("fAccesLibre").value,gravite:form.gravite,editId:form.editId||null,prevuId:form.prevuId||null,suivi:form.suivi||null,passage:!!form.passage,ech:form.ech||[],rel:form.rel||[],plan:lirePlan(),av:lireAv(),at:lireAtelier()}}
-const aDuContenu=t=>!!(form.photos.length||(t.ech&&t.ech.length)||(t.rel&&t.rel.length)||t.obs.trim()||t.reco.trim()||t.rep.trim()||t.surf.trim()||(t.plan&&t.plan.length)||(t.av&&t.av.length)||(t.at&&(t.at.op||t.at.vig.length||t.at.ctl.length||(t.at.mat&&t.at.mat.length)))||t.editId);
+const aDuContenu=t=>!!(form.photos.length||(t.ech&&t.ech.length)||(t.rel&&t.rel.length)||t.obs.trim()||t.reco.trim()||t.rep.trim()||t.surf.trim()||(t.plan&&t.plan.length)||(t.av&&t.av.length)||(t.at&&(t.at.op||t.at.vig.length||t.at.ctl.length||(t.at.mat&&t.at.mat.length)||t.at.prod||(t.at.lots&&t.at.lots.length)))||t.editId);
 function planifierBrouillon(photos){if(BR.silence||!DB||!BR.charge) return;if(photos) BR.photos=true;clearTimeout(BR.minuterie);BR.minuterie=setTimeout(()=>sauverBrouillon().catch(()=>{}),photos?300:1000)}
 async function sauverBrouillon(){clearTimeout(BR.minuterie);if(!DB||!BR.charge) return;const t=etatTexte();
   // formulaire vidé : on ne supprime que le brouillon écrit pendant cette session (jamais celui d'avant, pas encore repris)
