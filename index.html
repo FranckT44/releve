@@ -274,6 +274,7 @@ body .apqst,body .suGrp,body .acc-grp{font-size:1.05rem;font-weight:800;color:va
 body:not(.atelier) #lOpItp{display:none!important}
 .cst .pill.num{background:#475569!important;color:#fff;margin-right:6px}
 #kMasq,#kOrdre{margin:6px 8px 10px 0}
+.ghDate{display:flex;align-items:center;gap:6px;margin:0;font-weight:600}.ghDate input{width:auto;min-width:150px;margin:0}
 .acc-clos{margin-top:8px;padding:8px 10px;border-radius:8px;background:#fde7c7;color:#7a3e00;font-weight:600}#closInfo:empty{display:none}
 .atLot{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:end;padding:8px 0;border-top:1px dashed var(--line)}.atLot .atDel{justify-self:end;grid-column:2}#atProdInfo:empty{display:none}
 .atGrp{font-weight:700;margin:14px 0 4px}
@@ -535,7 +536,8 @@ main input[list]::placeholder{color:#4f7a5c}
     <ul id="prevusList" class="prevus"></ul>
   </div>
   <div class="card c-bleu">
-    <div class="ghead"><h2 id="formTitle">Nouveau constat</h2><button type="button" id="bPrep">🎤 Préparer</button></div>
+    <div class="ghead"><h2 id="formTitle">Nouveau constat</h2><button type="button" id="bPrep">🎤 Préparer</button><label class="ghDate">Date<input type="date" id="fDate"></label><button type="button" id="bRaz" class="ghost" title="Effacer tout le constat en cours et repartir de zéro">↺ Tout effacer</button></div>
+    <button type="button" class="ghost" id="bDatePrise" hidden></button>
     <div class="card confirm suivCard" id="suivCard" hidden><strong id="suivTitre">Constat suivant</strong><span id="suivTxt" data-noi18n></span><span class="hint" id="suivVis"></span>
       <div class="btns"><button type="button" class="primary" id="suivGo">Commencer</button><button type="button" class="ghost" id="suivNon">Plus tard</button></div></div>
     <div id="prevuBanner" class="prevuBanner" hidden><span>Constat prévu : <i id="prevuTxt"></i></span><button type="button" class="ghost" id="prevuQuit" aria-label="Ne plus lier ce constat au prévu">✕</button></div>
@@ -544,7 +546,7 @@ main input[list]::placeholder{color:#4f7a5c}
     <div class="field"><span class="rtelab" id="l_fSub">Sous-équipement</span><div class="selrow"><select id="fSub" aria-labelledby="l_fSub"></select><button type="button" class="plus" data-add="sub" aria-label="Ajouter : sous-équipement">+</button></div></div>
     <div class="field"><span class="rtelab" id="l_fAct">Activité</span><div class="selrow"><select id="fAct" aria-labelledby="l_fAct"></select><button type="button" class="plus" data-add="act" aria-label="Ajouter : activité">+</button></div></div>
     <div class="field" id="lSubAct"><span class="rtelab" id="l_fSubAct">Sous-activité</span><div class="selrow"><select id="fSubAct" aria-labelledby="l_fSubAct"></select><button type="button" class="plus" data-add="subact" aria-label="Ajouter : sous-activité">+</button></div></div>
-    <div id="atProdBox" class="field" hidden><label>Produit (liste du projet)<input type="text" id="atProd" list="atProdList" autocomplete="off" maxlength="120" placeholder="Choisir le produit"></label><datalist id="atProdList"></datalist><p class="hint" id="atProdInfo" data-noi18n></p>
+    <div id="atProdBox" class="field" hidden><label>Produit (liste du projet)<select id="atProdSel"></select></label><input type="text" id="atProd" autocomplete="off" maxlength="120" placeholder="Nom du produit (hors liste)" aria-label="Produit hors liste" hidden><p class="hint" id="atProdInfo" data-noi18n></p>
       <div id="atLotBox" hidden><p class="atGrp">Lots</p><p class="hint">Un lot par ligne : n° de lot, date de fabrication, date limite d'utilisation, quantité. Repris en tableau dans le WIR.</p><div id="atLots"></div><button type="button" class="ghost" id="atLotAdd">＋ Lot</button></div></div>
     <div id="addCard" class="card confirm" hidden>
       <strong id="addTitre"></strong>
@@ -554,11 +556,7 @@ main input[list]::placeholder{color:#4f7a5c}
       </div>
       <div class="btns"><button class="primary" id="bAddOk" type="button">Ajouter au projet</button><button id="bAddCancel" type="button">Annuler</button></div>
     </div>
-    <div class="row2">
-      <label>Repère (optionnel)<input type="text" id="fRep" placeholder="MH1, section 402…" autocomplete="off"></label>
-      <label>Date<input type="date" id="fDate"></label>
-      <button type="button" class="ghost" id="bDatePrise" hidden></button>
-    </div>
+    <label>Repère (optionnel)<input type="text" id="fRep" placeholder="MH1, section 402…" autocomplete="off"></label>
     <label id="lOpItp">Opération ITP (n° et intitulé)<input type="text" id="fOpItp" list="itpOpsList" autocomplete="off" maxlength="160" placeholder="ex. : 5.2 – Installation des ancrages"></label><datalist id="itpOpsList"></datalist>
   </div>
 
@@ -1055,7 +1053,7 @@ main input[list]::placeholder{color:#4f7a5c}
 
 <script>
 "use strict";
-const APP_VERSION="2.83";
+const APP_VERSION="2.85";
 const GRAVITES=["OK","Mineur","À réparer","Critique","Non inspecté","Info"];
 const GCOL={"OK":"var(--ok)","Mineur":"var(--minor)","À réparer":"var(--repair)","Critique":"var(--crit)","Non inspecté":"var(--na)","Info":"var(--na)"};
 const TEMPLATES={
@@ -4820,10 +4818,14 @@ function majInfo(){if(estAtelier()&&estSubInfo()&&!form.gravite&&!BR.silence){fo
 // v2.81 : rubrique « Matériaux » (nouveau format) : produit choisi dans la liste du projet (Toolbox › Produits du projet) + lots structurés
 const estSubMatiere=()=>{const t=$("fSub").value?norm($("fSub").selectedOptions[0]?.textContent||""):"";return /^(materiaux|materials|materiales|materialien)\b/.test(t)};
 const estLotSel=()=>{const s=$("fSubAct").value?norm($("fSubAct").selectedOptions[0]?.textContent||""):"";return /\blot\b|\blote\b|batch|charge/.test(s)};
+let AT_PROD_AUTRE=false;
 function prodListe(){const m=curMission();return m&&Array.isArray(m.materiaux)?m.materiaux:[]}
 function majAtProd(){const b=$("atProdBox");if(!b) return;const nl=document.querySelectorAll("#atLots .atLot").length,p=$("atProd").value.trim();
   b.hidden=!(estSubMatiere()||p||nl);if(b.hidden) return;
-  const dl=$("atProdList");dl.innerHTML="";for(const x of prodListe()){const o=document.createElement("option");o.value=x.nom;o.label=[x.fab,x.role].filter(Boolean).join(" · ");dl.append(o)}
+  {const sel=$("atProdSel"),L=prodListe(),dansListe=L.some(y=>y.nom===p);sel.innerHTML="";
+   const add=(v,tx)=>{const o=document.createElement("option");o.value=v;o.textContent=tx;sel.append(o)};
+   add("","— choisir —");for(const x of L) add(x.nom,x.nom+(x.fab?" — "+x.fab:""));add("__autre","Autre produit (saisie libre)…");
+   const autre=AT_PROD_AUTRE||(p&&!dansListe);sel.value=autre?"__autre":(dansListe?p:"");$("atProd").hidden=!autre}
   const x=prodListe().find(y=>y.nom===p);
   $("atProdInfo").textContent=x?[x.fab,x.role,x.tds?"TDS : "+x.tds:""].filter(Boolean).join(" · "):(prodListe().length?"":"Aucun produit dans ce projet : coche-les sur le PC (➕ Projet atelier… › Produits du projet) puis recharge le projet, ou tape le nom du produit.");
   $("atLotBox").hidden=!(estLotSel()||nl)}
@@ -4874,7 +4876,7 @@ function renderAtelier(d){if(!$("atCard")) return;d=d||{op:"",vig:[],ctl:[]};$("
   let choix=vigPourActivite();const vig=d.vig||[];
   if(vig.length){const L=vigListes();const best=L.map(x=>[x.nom,vig.filter(p=>vigSplit(p,x.points)).length]).sort((a,b)=>b[1]-a[1])[0];if(best&&best[1]) choix=best[0]}
   AT_SEL_AUTO=!vig.length;remplirSelVig(choix);renderVig(vig);$("atCtl").innerHTML="";for(const c of d.ctl||[]) ctlLigne(c);AT_MAT=Array.isArray(d.mat)?d.mat.slice():[];renderAtMat();majAtMat()
-  if($("atProd")){$("atProd").value=d.prod||"";$("atLots").innerHTML="";for(const l of d.lots||[]) lotLigne(l);majAtProd()}}
+  if($("atProd")){AT_PROD_AUTRE=false;$("atProd").value=d.prod||"";$("atLots").innerHTML="";for(const l of d.lots||[]) lotLigne(l);majAtProd()}}
 function majAtelier(){if(!$("atCard")||!estAtelier()) return;if(!majAtelier.lie){majAtelier.lie=true;$("fSub").addEventListener("change",()=>{matActAuto();majAtelier();majInfo()});$("fSubAct").addEventListener("change",()=>{majAtProd();majInfo()})}majAtMat();majAtProd();const v=lireVig();
   if(AT_SEL_AUTO||!v.length){const c=vigPourActivite();if(c!==$("atVigSel").value||$("atVigSel").options.length!==vigListes().length+1){remplirSelVig(c);renderVig(v)}}}
 function ctlHtml(c){if(!c||!c.length) return "";return "<ul>"+c.map(x=>`<li>${x.date?esc(frDate(x.date))+" – ":""}${esc(x.controle||"")}${x.resultat?` : <b style="color:${({OK:"#2e7d32",NOK:"#b3261e",REPORTE:"#c76a00",SO:"#6b7280"})[x.resultat]||"inherit"}">${esc(AT_RES_LIB(x.resultat))}</b>`:""}${x.remarque?" – "+esc(x.remarque):""}</li>`).join("")+"</ul>"}
@@ -4884,6 +4886,8 @@ function initAtelier(){$("atVigSel").onchange=()=>{AT_SEL_AUTO=false;renderVig(l
   $("bClos").onclick=()=>basculerClos();try{majClos()}catch(e){}
   $("atLotAdd").onclick=()=>{const d=lotLigne(null);majAtProd();d.querySelector(".lotNo").focus();planifierBrouillon(false)};
   $("atProd").addEventListener("input",()=>{majAtProd();planifierBrouillon(false)});
+  $("atProdSel").onchange=()=>{const v=$("atProdSel").value;AT_PROD_AUTRE=v==="__autre";$("atProd").value=AT_PROD_AUTRE?"":v;majAtProd();planifierBrouillon(false);if(AT_PROD_AUTRE) $("atProd").focus()};
+  $("bRaz").onclick=()=>{const ed=!!form.editId;if(!confirm(ed?"Abandonner la modification en cours ? Le constat enregistré reste tel qu'il était.":"Effacer tout le constat en cours (champs, photos ajoutées, contrôles) et repartir de zéro ?")) return;AT_PROD_AUTRE=false;resetForm(true);viderCtx();effacerBrouillon();toast(ed?"Modification abandonnée.":"Constat effacé : saisie remise à zéro.")};
   $("cType").onchange=majVigCard;
   $("bVigDef").onclick=()=>{const b=$("bVigDef");if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Confirmer : remplacer les listes actuelles";return}
     b.dataset.ok="";b.textContent="Remettre les listes par défaut";$("cVig").value=vigDefaut($("cLang").value||langueMission());toast("Listes par défaut remises : touche « Enregistrer » pour les garder.",4000)};
