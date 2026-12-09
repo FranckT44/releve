@@ -544,6 +544,8 @@ main input[list]::placeholder{color:#4f7a5c}
     <div class="field"><span class="rtelab" id="l_fSub">Sous-équipement</span><div class="selrow"><select id="fSub" aria-labelledby="l_fSub"></select><button type="button" class="plus" data-add="sub" aria-label="Ajouter : sous-équipement">+</button></div></div>
     <div class="field"><span class="rtelab" id="l_fAct">Activité</span><div class="selrow"><select id="fAct" aria-labelledby="l_fAct"></select><button type="button" class="plus" data-add="act" aria-label="Ajouter : activité">+</button></div></div>
     <div class="field" id="lSubAct"><span class="rtelab" id="l_fSubAct">Sous-activité</span><div class="selrow"><select id="fSubAct" aria-labelledby="l_fSubAct"></select><button type="button" class="plus" data-add="subact" aria-label="Ajouter : sous-activité">+</button></div></div>
+    <div id="atProdBox" class="field" hidden><label>Produit (liste du projet)<input type="text" id="atProd" list="atProdList" autocomplete="off" maxlength="120" placeholder="Choisir le produit"></label><datalist id="atProdList"></datalist><p class="hint" id="atProdInfo" data-noi18n></p>
+      <div id="atLotBox" hidden><p class="atGrp">Lots</p><p class="hint">Un lot par ligne : n° de lot, date de fabrication, date limite d'utilisation, quantité. Repris en tableau dans le WIR.</p><div id="atLots"></div><button type="button" class="ghost" id="atLotAdd">＋ Lot</button></div></div>
     <div id="addCard" class="card confirm" hidden>
       <strong id="addTitre"></strong>
       <div class="row2">
@@ -596,8 +598,6 @@ main input[list]::placeholder{color:#4f7a5c}
     <p class="hint">Coche les points vérifiés : ils sont repris dans le WIR. 💬 : ajouter un commentaire au point (il suit le point dans le rapport).</p>
     <div id="atVig"></div>
     <div id="atMatBox" hidden><p class="atGrp">Matériel utilisé</p><div id="atMat"></div></div>
-    <div id="atProdBox" hidden><p class="atGrp">Produit</p><label>Produit (liste du projet)<input type="text" id="atProd" list="atProdList" autocomplete="off" maxlength="120" placeholder="Choisir le produit"></label><datalist id="atProdList"></datalist><p class="hint" id="atProdInfo" data-noi18n></p>
-      <div id="atLotBox" hidden><p class="atGrp">Lots</p><p class="hint">Un lot par ligne : n° de lot, date de fabrication, date limite d'utilisation, quantité. Repris en tableau dans le WIR.</p><div id="atLots"></div><button type="button" class="ghost" id="atLotAdd">＋ Lot</button></div></div>
     <p class="atGrp">Contrôles datés</p>
     <p class="hint">Contrôle : écris seulement le nom du contrôle. La date et le résultat sont ajoutés automatiquement dans le rapport.</p>
     <div id="atCtl"></div>
@@ -1055,7 +1055,7 @@ main input[list]::placeholder{color:#4f7a5c}
 
 <script>
 "use strict";
-const APP_VERSION="2.82";
+const APP_VERSION="2.83";
 const GRAVITES=["OK","Mineur","À réparer","Critique","Non inspecté","Info"];
 const GCOL={"OK":"var(--ok)","Mineur":"var(--minor)","À réparer":"var(--repair)","Critique":"var(--crit)","Non inspecté":"var(--na)","Info":"var(--na)"};
 const TEMPLATES={
